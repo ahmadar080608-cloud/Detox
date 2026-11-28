@@ -589,27 +589,37 @@ ul.rtedit .mv .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-wi
 .fcrumb .sep{opacity:.5}
 .fcrumb .linkbtn.here{color:inherit;font-weight:800;cursor:default}.foldhead .ftitle{flex:1;min-width:140px;font-weight:700}
 .rtcount{color:var(--muted)}
-.rtcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:6px 0 10px}
-.rtcol{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.rtcol.now{border-color:var(--accent,#e0603f)}
-.rtlbl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-.rtlbl b{font-size:11px;letter-spacing:.14em;text-transform:uppercase}.rtlbl small{color:var(--muted);font-weight:700}
-ul.rtlist{list-style:none;margin:0;padding:0}
-ul.rtlist li{padding:6px 0;border:0}
-ul.rtlist label{display:flex;align-items:center;gap:10px;cursor:pointer}
-ul.rtlist input{width:18px;height:18px;flex:none;accent-color:var(--accent,#e0603f)}
-ul.rtlist li.done span{text-decoration:line-through;opacity:.55}
-.rtonly{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent,#e0603f)}
-.rtbtns{display:flex;flex-direction:column;gap:8px}
-.rtrow{display:flex;align-items:center;gap:8px}
-.rtck{flex:none;width:26px;height:26px;border-radius:999px;border:2px solid var(--line);background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff}
+.rtcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:6px 0 10px;align-items:start}
+.rtcol{border-radius:18px;padding:14px 12px 8px;background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.rtcol.now{background:color-mix(in srgb,var(--accent,#e0603f) 9%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent,#e0603f) 45%,transparent)}
+.rtlbl{display:flex;align-items:center;gap:8px;padding:0 4px}
+.rtlbl b{font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.rtlbl small{margin-left:auto;color:var(--muted);font-weight:700;font-size:12px}
+.rtcol.all .rtlbl small{color:#3f9a78}
+.rtwi{display:grid;place-items:center;color:var(--muted)}.rtcol.now .rtwi{color:var(--accent,#e0603f)}
+.rtwi .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.rtnow{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--accent,#e0603f);padding:2px 7px;border-radius:999px}
+.rtprog{height:4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);margin:10px 4px 6px;overflow:hidden}
+.rtprog i{display:block;height:100%;background:#3f9a78;border-radius:inherit;transition:width .3s}
+.rtbtns{display:flex;flex-direction:column}
+.rtrow{display:flex;align-items:center;gap:4px;border-radius:12px}
+.rtrow + .rtrow{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+.rtgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;font:inherit;text-align:left;padding:10px 6px;border:0;background:transparent;color:inherit;cursor:pointer;border-radius:12px}
+.rtgo:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.rtic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);color:var(--accent,#e0603f);box-shadow:0 0 0 1px var(--line)}
+.rtic .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9}
+.rtrow.done .rtic{background:#3f9a78;color:#fff;box-shadow:none}
+.rttx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rtgt{font-size:14.5px;font-weight:650;line-height:1.25}
+.rtsub{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--accent,#e0603f)}
+.rtrow.done .rtgt{text-decoration:line-through;opacity:.5}.rtrow.done .rtsub{opacity:.5}
+.rtarrow{color:var(--muted);font-size:20px;line-height:1;padding-right:2px}
+.rtck{flex:none;width:30px;height:30px;margin-right:4px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;color:#fff}
+.rtck:hover{border-color:#3f9a78}
 .rtrow.done .rtck{background:#3f9a78;border-color:#3f9a78}
 .rtck .ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3}
-.rtgo{flex:1;display:flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:700;text-align:left;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
-.rtgo:hover{border-color:var(--accent,#e0603f)}
-.rtgt{flex:1}.rtarrow{color:var(--accent,#e0603f);font-size:17px}
-.rtrow.done .rtgt{text-decoration:line-through;opacity:.55}
-.rtgo .rtonly{margin-left:0}
+select.rton{max-width:190px}
+@media (max-width:699px){.rtcol.now{order:-1}}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:14px 0}
 .wgcard{margin:0}
 .wghd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
@@ -977,6 +987,11 @@ li.mrow2{gap:12px}
 .fitline polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
 .fitline circle{fill:var(--card);stroke:var(--accent);stroke-width:2}
 .fitline text{font-size:11px;fill:var(--muted);text-anchor:middle}
+.ckbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.ckbtn{font:inherit;font-weight:700;font-size:14px;padding:12px 8px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ck) 55%,transparent);background:transparent;color:var(--ck);cursor:pointer}
+.ckbtn.on{background:var(--ck);color:#fff;border-color:var(--ck)}
+.ckweek{display:flex;gap:10px}.ckd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.ckd i{width:18px;height:18px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ink) 25%,transparent)}.ckd.today span{font-weight:800;color:var(--ink)}
 .urgebox{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:4px 0 16px;background:var(--bg)}
 .urgehd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.urgehd b{font-size:16px}
 .urgebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1024,11 +1039,16 @@ li.mrow2{gap:12px}
 .fday.qada{background:#7a5cc4;color:#fff;border-color:#7a5cc4}
 .fday.fast small,.fday.qada small{color:rgba(255,255,255,.8)}
 .fday.today{box-shadow:0 0 0 2px var(--accent)}
+.fday.plan{border:2px dotted #3f9a78}
+.fplan{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--bg)}
+.fplanchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.fpchip{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
+.fpchip.on{background:#3f9a78;border-color:#3f9a78;color:#fff}
 .fday.future{opacity:.85}
 .fkey{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:10px 0 4px}
 .fkey span{display:flex;align-items:center;gap:5px}
 .fk{width:12px;height:12px;border-radius:4px;display:inline-block;border:1.5px solid transparent}
-.fk.fast{background:#3f9a78}.fk.qada{background:#7a5cc4}.fk.sunnah{border-color:#d9a33a}.fk.ramadan{border-color:#6c9bd2;background:color-mix(in srgb,#6c9bd2 20%,transparent)}.fk.eid{border:1.5px dashed var(--muted)}
+.fk.fast{background:#3f9a78}.fk.qada{background:#7a5cc4}.fk.sunnah{border-color:#d9a33a}.fk.ramadan{border-color:#6c9bd2;background:color-mix(in srgb,#6c9bd2 20%,transparent)}.fk.eid{border:1.5px dashed var(--muted)}.fk.plan{border:2px dotted #3f9a78}
 .muhq{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .muhq b{font-size:14px}
 .muhlast{background:color-mix(in srgb,var(--accent) 12%,var(--bg));border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;margin:8px 0}
@@ -1358,7 +1378,13 @@ li.mrow2 .label{display:flex;flex-direction:column}
     trash:'<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/>',
     star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
     target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-    x:'<path d="M6 6l12 12M18 6L6 18"/>'
+    x:'<path d="M6 6l12 12M18 6L6 18"/>',
+    moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    sunset:'<path d="M17 18a5 5 0 0 0-10 0M12 2v7M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4 4 4-4"/>',
+    chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    plate:'<circle cx="12" cy="12" r="7"/><path d="M12 9v3l2 1"/>',
+    check:'<path d="M5 12l5 5L20 7"/>'
   };
   function chevI(){ var c = el("span", "chev"); c.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><path d="M6 9l6 6 6-6"/></svg>'; return c; }
   function icon(name){ var s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("class","ic"); s.innerHTML = P[name] || ""; return s; }
@@ -1398,7 +1424,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   ];
 
   var byId = {}; PAGES.forEach(function (p) { byId[p.id] = p; });
-  byId.weekgoals = { id:"weekgoals", name:"This week's goals", icon:"target", group:null, color:"--c2", bg:"أهداف" };   // opened from the Sunday routine (not in the sidebar)
+  byId.weekgoals = { id:"weekgoals", name:"Goals", icon:"target", group:null, color:"--c2", bg:"أهداف" };   // opened from the Sunday routine (not in the sidebar)
   var SCIENCES = ["aqeedah","fiqh","tazkiyah","tafsir","hadith","seerah","logic"];
   var ISLAMIC_SUBS = ["quran","adhkar","studies","arabic","naseeha","isoc"];
   var STUDY_SUBS = SCIENCES;
@@ -1696,20 +1722,42 @@ li.mrow2 .label{display:flex;flex-direction:column}
     return c;
   }
   // Daily routine: buttons that take you to the right page at the right time (morning / evening, chosen days)
-  var RT_WHEN = [["morning","Morning"],["evening","Evening"]];
+  var RT_WHEN = [["morning","Morning"],["afternoon","Afternoon"],["evening","Evening"]];
+  // "on": only on the first day of the week (Monday), month or year
+  var RT_ON = [["","Any day"],["week","1st day of the week"],["month","1st of the month"],["year","1st of the year"]];
+  function rtShows(x, d){
+    var on = x.on || "";
+    if (on === "week" && d.getDay() !== 1) return false;
+    if (on === "month" && d.getDate() !== 1) return false;
+    if (on === "year" && !(d.getDate() === 1 && d.getMonth() === 0)) return false;
+    return !(x.days && x.days.length) || x.days.indexOf(d.getDay()) >= 0;
+  }
+  function rtTag(x){
+    if (x.on === "week") return "Monday"; if (x.on === "month") return "1st of the month"; if (x.on === "year") return "New year";
+    if (x.days && x.days.length && x.days.length < 7) return x.days.length === 1 ? ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][x.days[0]] : x.days.map(function (k) { return RT_DAYS[k]; }).join(", ");
+    return "";
+  }
   var RT_DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var RT_TO = [
     ["adhkar:morning","Morning adhkar"],["adhkar:evening","Evening adhkar"],["adhkar:sleep","Adhkar before sleep"],["adhkar:salah","Adhkar after ṣalāh"],
     ["quran","Qur'an"],["quran#q-rev","Qur'an revision"],["quran#q-mem","Qur'an memorisation"],["quran#q-goals","Qur'an goals"],
     ["tools#tl-muh","Weekly muḥāsabah"],["tools#tl-sleep","Sleep log"],["tools#tl-screen","Phone detox"],["tools#tl-fast","Fasting"],["tools","Focus timer"],
-    ["weekgoals","This week's goals (every section)"],["schedule","Schedule"],["todo","To-do"],["university#UNIGOALS","University goals"],["lectures","Lectures"],["hadith","Hadith"],["arabic","Arabic"],
+    ["goals:week","This week's goals (every section)"],["goals:month","This month's goals (every section)"],["goals:year","This year's goals (every section)"],["weekgoals","Goals page"],["tools#tl-focus","Focus stats"],["naseeha:add","Add a khuṭbah"],["schedule","Schedule"],["todo","To-do"],["university#UNIGOALS","University goals"],["lectures","Lectures"],["hadith","Hadith"],["arabic","Arabic"],
     ["naseeha","Naṣīḥah & Khuṭbahs"],["fitness","Fitness"],["finance","Finance"],["tutoring","Tutoring"],["ambitions","Life ambitions"]
   ];
+  function rtIcon(to){
+    if (!to) return "check"; var pg = to.split(/[:#]/)[0], an = to.split("#")[1];
+    if (pg === "goals" || pg === "weekgoals") return "target";
+    if (an === "tl-sleep") return "moon"; if (an === "tl-focus") return "chart"; if (an === "tl-fast") return "plate"; if (an === "tl-muh") return "star";
+    return byId[pg] ? byId[pg].icon : "tools";
+  }
   function rtLabel(to){ var f = RT_TO.filter(function (x) { return x[0] === to; })[0]; return f ? f[1] : ""; }
   function rtGo(to){
     if (!to) return;
     var pg = to.split(/[:#]/)[0], sub = to.indexOf(":") > 0 ? to.split(":")[1] : null, anchor = to.indexOf("#") > 0 ? to.split("#")[1] : null;
     if (anchor === "UNIGOALS") anchor = "g-uni" + (state.uniYear || 1);
+    if (pg === "goals") { state.goalsPer = sub || "week"; pg = "weekgoals"; }
+    if (pg === "naseeha" && sub === "add") { anchor = "ns-log"; }
     if (pg === "adhkar" && sub) { state.adTab = sub; if (state.quran && state.quran.collapsed) delete state.quran.collapsed["ad-read"]; anchor = "ad-read"; }
     if (anchor && state.quran && state.quran.collapsed) delete state.quran.collapsed[anchor];
     go(pg);
@@ -1720,23 +1768,35 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var L = state.routine = state.routine || [];
     if (!state.routineSeeded) {   // a starting routine (edit or delete any of it)
       state.routineSeeded = 1;
-      if (!L.length) [
-        ["Morning adhkar","morning",[],"adhkar:morning"],["Log last night's sleep","morning",[],"tools#tl-sleep"],["Plan today","morning",[],"schedule"],
-        ["Qur'an revision","evening",[],"quran#q-rev"],["Evening adhkar","evening",[],"adhkar:evening"],["Adhkar before sleep","evening",[],"adhkar:sleep"],
-        ["Weekly muḥāsabah","evening",[0],"tools#tl-muh"],["Set this week's goals","evening",[0],"weekgoals"],["Plan this week's fasting","evening",[0],"tools#tl-fast"],["Plan the week","evening",[0],"schedule"]
-      ].forEach(function (r) { L.push({ id:uid(), text:r[0], when:r[1], days:r[2], to:r[3] }); });
+      state.routineV4 = 1;
+      if (!L.length) RT_DEFAULT.forEach(function (r) { L.push(rtMake(r)); });
+      save();
+    }
+    if (!state.routineV4) {   // Nov 2026: the routine Ahmad laid out (keeps any reminder times already set)
+      state.routineV4 = 1; var old = L.slice();
+      state.routine = L = RT_DEFAULT.map(function (r) { var x = rtMake(r), o = old.filter(function (y) { return y.to === x.to && y.when === x.when && y.at; })[0]; if (o) x.at = o.at; return x; });
       save();
     }
     return L;
   }
+  // [name, when, days, opens, on]
+  var RT_DEFAULT = [
+    ["Morning adhkar","morning",[],"adhkar:morning"],["Log last night's sleep","morning",[],"tools#tl-sleep"],["Plan today","morning",[],"schedule"],
+    ["Set this week's goals","morning",[],"goals:week","week"],["Set this month's goals","morning",[],"goals:month","month"],["Set this year's goals","morning",[],"goals:year","year"],
+    ["Qur'an revision","evening",[],"quran#q-rev"],["Qur'an memorisation","evening",[],"quran#q-mem"],["Evening adhkar","evening",[],"adhkar:evening"],["Adhkar before sleep","evening",[],"adhkar:sleep"],
+    ["Add the khuṭbah","evening",[5],"naseeha:add"],
+    ["Weekly muḥāsabah","evening",[0],"tools#tl-muh"],["Did I hit this week's goals?","evening",[0],"goals:week"],["Workouts this week","evening",[0],"fitness"],
+    ["Focus stats","evening",[0],"tools#tl-focus"],["Fasting","evening",[0],"tools#tl-fast"],["Sleep this week","evening",[0],"tools#tl-sleep"]
+  ];
+  function rtMake(r){ var x = { id:uid(), text:r[0], when:r[1], days:r[2].slice(), to:r[3] }; if (r[4]) x.on = r[4]; return x; }
   function rtMigrate(L){   // the two separate Sunday goal buttons become one "every section" button
-    if (state.routineV2) return; state.routineV2 = 1;
+    if (state.routineV2 || state.routineV4) return; state.routineV2 = 1;
     var ix = -1;
     L.forEach(function (x, i) { if ((x.to === "quran#q-goals" || x.to === "university#UNIGOALS") && x.days && x.days.length === 1 && x.days[0] === 0) { if (ix < 0) ix = i; x._rm = 1; } });
     if (ix >= 0) { L.splice(ix, 0, { id:uid(), text:"Set this week's goals", when:"evening", days:[0], to:"weekgoals" }); state.routine = L.filter(function (x) { return !x._rm; }); save(); }
   }
   function rtMigrate3(L){   // add the Sunday-evening fasting button once
-    if (state.routineV3) return; state.routineV3 = 1;
+    if (state.routineV3 || state.routineV4) return; state.routineV3 = 1;
     if (L.some(function (x) { return x.to === "tools#tl-fast"; })) return;
     var at = -1; L.forEach(function (x, i) { if (x.to === "weekgoals") at = i; });
     var it = { id:uid(), text:"Plan this week's fasting", when:"evening", days:[0], to:"tools#tl-fast" };
@@ -1765,12 +1825,16 @@ li.mrow2 .label{display:flex;flex-direction:column}
         ti0.onchange = function () { x.at = ti0.value || undefined; if (x.at) askNotify(); save(); }; tw.appendChild(ti0);
         if (x.at) { var cx = el("button", "linkbtn", "Off"); cx.onclick = function () { delete x.at; save(); render(); }; tw.appendChild(cx); }
         li.appendChild(tw);
-        var dw = el("div", "rtdays");
+        var onS = el("select", "tutsel rton"); onS.setAttribute("aria-label", "Which days");
+        RT_ON.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; onS.appendChild(op); }); onS.value = x.on || "";
+        onS.onchange = function () { x.on = onS.value || undefined; if (x.on) x.days = []; save(); render(); }; li.appendChild(onS);
+        var dw = el("div", "rtdays"); if (x.on) dw.hidden = true;
         var ev = el("button", "rtday" + (!(x.days && x.days.length) ? " on" : ""), "Every day"); ev.onclick = function () { x.days = []; save(); render(); }; dw.appendChild(ev);
         RT_DAYS.forEach(function (d, k) { var on = x.days && x.days.indexOf(k) >= 0; var b = el("button", "rtday" + (on ? " on" : ""), d);
           b.onclick = function () { x.days = (x.days || []).slice(); var j = x.days.indexOf(k); if (j >= 0) x.days.splice(j, 1); else x.days.push(k); x.days.sort(); save(); render(); }; dw.appendChild(b); });
         li.appendChild(dw);
-        var sw = el("button", "linkbtn", w[0] === "morning" ? "→ Evening" : "→ Morning"); sw.title = "Move to the other list"; sw.onclick = function () { x.when = w[0] === "morning" ? "evening" : "morning"; save(); render(); }; li.appendChild(sw);
+        var sw = el("select", "tutsel"); sw.setAttribute("aria-label", "Time of day"); RT_WHEN.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sw.appendChild(op); }); sw.value = w[0];
+        sw.onchange = function () { x.when = sw.value; save(); render(); }; li.appendChild(sw);
         var up = el("button", "iconbtn mv"); up.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><path d="M6 15l6-6 6 6"/></svg>'; up.title = "Move up"; up.disabled = i === 0;
         up.onclick = function () { var a = L.indexOf(its[i - 1]), b = L.indexOf(x); L[a] = x; L[b] = its[i - 1]; save(); render(); }; li.appendChild(up);
         var del = el("button", "iconbtn"); del.title = "Delete"; del.appendChild(icon("trash")); del.onclick = function () { state.routine = L.filter(function (y) { return y !== x; }); save(); render(); }; li.appendChild(del);
@@ -1778,14 +1842,14 @@ li.mrow2 .label{display:flex;flex-direction:column}
       });
       box.appendChild(ul);
       var r = el("div", "row"); var nTo = "";
-      var ni = el("input"); ni.type = "text"; ni.maxLength = 120; ni.placeholder = w[0] === "morning" ? "Button name, e.g. Morning adhkar" : "Button name, e.g. Evening adhkar";
+      var ni = el("input"); ni.type = "text"; ni.maxLength = 120; ni.placeholder = w[0] === "morning" ? "Button name, e.g. Morning adhkar" : w[0] === "afternoon" ? "Button name, e.g. Review today's lectures" : "Button name, e.g. Evening adhkar";
       var ns = rtToSelect("", function (v) { nTo = v; if (v && !ni.value.trim()) ni.value = rtLabel(v); });
       var nb = el("button", "cta"); nb.appendChild(icon("plus")); nb.appendChild(document.createTextNode("Add"));
       nb.onclick = function () { var v = ni.value.trim() || rtLabel(nTo); if (!v) { ni.focus(); return; } L.push({ id:uid(), text:v, when:w[0], days:[], to:nTo || undefined }); save(); render(); };
       ni.onkeydown = function (e) { if (e.key === "Enter") nb.click(); };
       r.appendChild(ni); r.appendChild(ns); r.appendChild(nb); box.appendChild(r);
     });
-    box.appendChild(el("p", "meta", "Each button shows every day unless you pick days. E.g. pick Sun for things you only do on Sunday evening, like weekly muḥāsabah or setting your goals."));
+    box.appendChild(el("p", "meta", "Each button shows every day unless you pick days, e.g. Sun for the weekly muḥāsabah. For goals, choose \"1st day of the week\" (Monday), \"1st of the month\" or \"1st of the year\" instead."));
     box.appendChild(el("p", "meta", "Remind at: you get a notification at that time while the app is open (in a tab, or in the background on your laptop). If the app is closed, the reminder shows at the top of Overview when you next open it, for up to 90 minutes after."));
   }
   function routinePanel(){
@@ -1794,7 +1858,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     state.routineDone = state.routineDone || {};
     Object.keys(state.routineDone).forEach(function (k) { if (k < dkey(new Date(now.getTime() - 14 * 864e5))) delete state.routineDone[k]; });
     var done = state.routineDone[tk] = state.routineDone[tk] || {};
-    var today = L.filter(function (x) { return !(x.days && x.days.length) || x.days.indexOf(dow) >= 0; });
+    var today = L.filter(function (x) { return rtShows(x, now); });
     var p = el("div", "panel"); p.id = "routine";
     var hd = el("h2", null, "Today's routine");
     var nDone = today.filter(function (x) { return done[x.id]; }).length;
@@ -1805,27 +1869,34 @@ li.mrow2 .label{display:flex;flex-direction:column}
       var db = el("button", "cta", "Done"); db.onclick = function () { rtEdit = false; render(); }; p.appendChild(db);
       app.appendChild(p); return;
     }
-    if (!L.length) p.appendChild(el("p", "empty", "Add buttons for what you do each morning and evening, and anything for particular days (like Sunday)."));
-    var cols = el("div", "rtcols"), late = now.getHours() >= 15;
+    if (!L.length) p.appendChild(el("p", "empty", "Add buttons for what you do each morning, afternoon and evening, and anything for particular days."));
+    var hr = now.getHours(), curW = hr < 12 ? "morning" : hr < 17 ? "afternoon" : "evening";
+    var cols = el("div", "rtcols");
     RT_WHEN.forEach(function (w) {
       var its = today.filter(function (x) { return x.when === w[0]; });
       if (!its.length) return;
-      var c = el("div", "rtcol" + ((w[0] === "evening") === late ? " now" : ""));
-      var h = el("div", "rtlbl"); h.appendChild(el("b", null, w[1])); h.appendChild(el("small", null, its.filter(function (x) { return done[x.id]; }).length + "/" + its.length)); c.appendChild(h);
+      var nd = its.filter(function (x) { return done[x.id]; }).length;
+      var c = el("div", "rtcol" + (w[0] === curW ? " now" : "") + (nd === its.length ? " all" : ""));
+      var h = el("div", "rtlbl");
+      var hi = el("span", "rtwi"); hi.appendChild(icon(w[0] === "morning" ? "sun" : w[0] === "afternoon" ? "sunset" : "moon")); h.appendChild(hi);
+      h.appendChild(el("b", null, w[1])); if (w[0] === curW) h.appendChild(el("span", "rtnow", "Now"));
+      h.appendChild(el("small", null, nd === its.length ? "All done" : nd + " of " + its.length)); c.appendChild(h);
+      var pr = el("div", "rtprog"); var pi = el("i"); pi.style.width = (nd / its.length * 100) + "%"; pr.appendChild(pi); c.appendChild(pr);
       var ul = el("div", "rtbtns");
       its.forEach(function (x) {
-        var row = el("div", "rtrow" + (done[x.id] ? " done" : ""));
-        var ck = el("button", "rtck"); ck.setAttribute("aria-label", (done[x.id] ? "Untick " : "Tick ") + x.text); ck.title = done[x.id] ? "Done" : "Mark done";
-        ck.innerHTML = done[x.id] ? '<svg viewBox="0 0 24 24" class="ic"><path d="M5 12l5 5L20 7"/></svg>' : "";
-        ck.onclick = function () { if (done[x.id]) delete done[x.id]; else done[x.id] = 1; save(); render(); };
-        row.appendChild(ck);
+        var dn = !!done[x.id], row = el("div", "rtrow" + (dn ? " done" : "") + (rtTag(x) ? " special" : ""));
         var b = el("button", "rtgo");
-        b.appendChild(el("span", "rtgt", x.text));
-        if (x.days && x.days.length && x.days.length < 7) b.appendChild(el("small", "rtonly", x.days.length === 1 ? RT_DAYS[x.days[0]] : x.days.map(function (k) { return RT_DAYS[k]; }).join(", ")));
-        if (x.at) b.appendChild(el("small", "rtat", fmt12(x.at)));
-        if (x.to) b.appendChild(el("span", "rtarrow", "→"));
+        var ic = el("span", "rtic"); ic.appendChild(icon(dn ? "check" : rtIcon(x.to))); b.appendChild(ic);
+        var tx = el("span", "rttx"); tx.appendChild(el("span", "rtgt", x.text));
+        var sub = [rtTag(x), x.at ? fmt12(x.at) : ""].filter(Boolean).join(" · "); if (sub) tx.appendChild(el("small", "rtsub", sub));
+        b.appendChild(tx);
+        if (x.to) b.appendChild(el("span", "rtarrow", "›"));
         b.onclick = function () { if (!x.to) { if (done[x.id]) delete done[x.id]; else done[x.id] = 1; save(); render(); return; } done[x.id] = 1; save(); rtGo(x.to); };
-        row.appendChild(b); ul.appendChild(row); });
+        row.appendChild(b);
+        var ck = el("button", "rtck"); ck.setAttribute("aria-label", (dn ? "Untick " : "Tick ") + x.text); ck.title = dn ? "Done" : "Mark done without opening";
+        ck.innerHTML = dn ? '<svg viewBox="0 0 24 24" class="ic"><path d="M5 12l5 5L20 7"/></svg>' : "";
+        ck.onclick = function () { if (done[x.id]) delete done[x.id]; else done[x.id] = 1; save(); render(); };
+        row.appendChild(ck); ul.appendChild(row); });
       c.appendChild(ul); cols.appendChild(c);
     });
     p.appendChild(cols);
@@ -1891,14 +1962,22 @@ li.mrow2 .label{display:flex;flex-direction:column}
   var memBackfill = false;   // turned on while entering memorisation done before (not logged to goals)
   // One page to set this week's goals for every section (used on Sunday evenings)
   function renderWeekGoals(){
+    var per = state.goalsPer || "week"; if (["week","month","year"].indexOf(per) < 0) per = "week";
     var now = new Date(), ws = weekStart(now), we = new Date(ws); we.setDate(ws.getDate() + 6);
-    var key = periodKeys(now).week, pw = new Date(ws); pw.setDate(pw.getDate() - 7); var prevKey = periodKeys(pw).week;
+    var key = periodKeys(now)[per], pw = per === "week" ? new Date(ws.getTime() - 7 * 864e5) : per === "month" ? new Date(now.getFullYear(), now.getMonth() - 1, 1) : new Date(now.getFullYear() - 1, 0, 1);
+    var prevKey = periodKeys(pw)[per], PW = { week:"week", month:"month", year:"year" }[per];
+    var span = per === "week" ? ws.toLocaleDateString(undefined,{ weekday:"short", day:"numeric", month:"short" }) + " – " + we.toLocaleDateString(undefined,{ weekday:"short", day:"numeric", month:"short" })
+      : per === "month" ? now.toLocaleDateString(undefined, { month:"long", year:"numeric" }) : String(now.getFullYear());
     var h = el("div", "pagehead grain"); h.style.background = bgOf(byId.weekgoals);
     h.appendChild(el("i", "bgl arb", "أهداف"));
-    var tag = el("span", "otag"); tag.appendChild(icon("target")); tag.appendChild(document.createTextNode("Weekly goals")); h.appendChild(tag);
-    h.appendChild(el("div", "ph-big", "This week's goals"));
-    h.appendChild(el("div", "ph-sub", ws.toLocaleDateString(undefined,{ weekday:"short", day:"numeric", month:"short" }) + " – " + we.toLocaleDateString(undefined,{ weekday:"short", day:"numeric", month:"short" }) + " · set a goal or two for each part of your week"));
+    var tag = el("span", "otag"); tag.appendChild(icon("target")); tag.appendChild(document.createTextNode("Goals · every section")); h.appendChild(tag);
+    h.appendChild(el("div", "ph-big", "This " + PW + "'s goals"));
+    h.appendChild(el("div", "ph-sub", span + " · set a goal or two for each part of your " + PW));
     app.appendChild(h);
+    var pt = el("div", "subtabs gpertabs");
+    [["week","This week"],["month","This month"],["year","This year"]].forEach(function (o) { var b = el("button", per === o[0] ? "on" : null, o[1]);
+      b.onclick = function () { state.goalsPer = o[0]; save(); render(); window.scrollTo(0, 0); }; pt.appendChild(b); });
+    app.appendChild(pt);
     var grid = el("div", "wgrid");
     var card = function (title, open, fill) {
       var c = el("div", "panel wgcard"); var hd = el("div", "wghd"); hd.appendChild(el("b", null, title));
@@ -1918,7 +1997,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
         var ai = el("input"); ai.type = "text"; ai.className = "gnote"; ai.maxLength = 140; ai.placeholder = "+ " + (hint || "Add a goal");
         c.appendChild(withBtn(ai, "Add", function () { var v = ai.value.trim(); if (!v) { ai.focus(); return false; } L.push({ id:uid(), text:v, done:false }); save(); render(); }));
         var left = (store[prevKey] || []).filter(function (g) { return !g.done && !L.some(function (x) { return x.text === g.text; }); });
-        if (left.length) { var cb2 = el("button", "ghost", "Carry over " + left.length + " unfinished from last week"); cb2.style.marginTop = "8px";
+        if (left.length) { var cb2 = el("button", "ghost", "Carry over " + left.length + " unfinished from last " + PW); cb2.style.marginTop = "8px";
           cb2.onclick = function () { left.forEach(function (g) { L.push({ id:uid(), text:g.text, done:false }); }); save(); render(); }; c.appendChild(cb2); }
       });
     };
@@ -1927,23 +2006,23 @@ li.mrow2 .label{display:flex;flex-direction:column}
         var tr = el("div", "row"); tr.appendChild(el("span", "meta", "Target"));
         var ti = el("input"); ti.type = "number"; ti.min = 0; ti.step = "any"; ti.value = g.t; ti.style.maxWidth = "90px"; ti.setAttribute("aria-label", title + " weekly target");
         ti.onchange = function () { var v = parseFloat(ti.value); if (v > 0) { g.t = Math.round(v * 100) / 100; save(); } };
-        tr.appendChild(ti); tr.appendChild(el("span", "meta", unit + " this week")); c.appendChild(tr);
+        tr.appendChild(ti); tr.appendChild(el("span", "meta", unit + " this " + PW)); c.appendChild(tr);
         var nt = el("input"); nt.type = "text"; nt.maxLength = 120; nt.className = "gnote"; nt.placeholder = hint;
-        c.appendChild(goalNote(g, nt, "week"));
+        c.appendChild(goalNote(g, nt, per));
       });
     };
     var q0 = state.quran || {}; q0.goalsP = q0.goalsP || {};
-    if (q0.goalsP.week) targetCard("Qur'an memorisation", "quran", q0.goalsP.week, "pages", "e.g. Finish Al-Mulk");
+    if (q0.goalsP[per]) targetCard("Qur'an memorisation", "quran", q0.goalsP[per], "pages", per === "year" ? "e.g. Memorise Juz 28" : per === "month" ? "e.g. Complete Juz 29" : "e.g. Finish Al-Mulk");
     var hd0 = state.hadith = state.hadith || {}; hd0.goals = hd0.goals || { week:{ t:2 }, month:{ t:8 }, year:{ t:50 } };
-    targetCard("Ḥadīth memorisation", "hadith", hd0.goals.week, "ḥadīth", "e.g. Hadith 10–12 of the Arbaʿīn");
+    if (hd0.goals[per]) targetCard("Ḥadīth memorisation", "hadith", hd0.goals[per], "ḥadīth", "e.g. Hadith 10–12 of the Arbaʿīn");
     var y = state.uniYear || 1; state.sciGoals = state.sciGoals || {};
-    listCard("University · Year " + y, "university", state.sciGoals["uni@y" + y] = state.sciGoals["uni@y" + y] || {}, "e.g. Make flashcards for this week's lectures");
+    listCard("University · Year " + y, "university", state.sciGoals["uni@y" + y] = state.sciGoals["uni@y" + y] || {}, per === "week" ? "e.g. Make flashcards for this week's lectures" : per === "month" ? "e.g. Be on top of every lecture by the 30th" : "e.g. Pass every module with a merit");
     ["aqeedah","fiqh","tazkiyah","tafsir","seerah","logic"].forEach(function (sx) { if (!byId[sx]) return;
-      listCard(byId[sx].name, sx, state.sciGoals[sx] = state.sciGoals[sx] || {}, (SCI_HINTS[sx] || {}).week); });
+      listCard(byId[sx].name, sx, state.sciGoals[sx] = state.sciGoals[sx] || {}, (SCI_HINTS[sx] || {})[per]); });
     state.arGoals = state.arGoals || {};
-    listCard("Arabic", "arabic", state.arGoals, "e.g. Learn 20 new words");
+    listCard("Arabic", "arabic", state.arGoals, per === "week" ? "e.g. Learn 20 new words" : per === "month" ? "e.g. Finish a unit of the book" : "e.g. Read a short book in Arabic");
     ["isoc","dawah","fitness","ambitions"].forEach(function (sx) { if (!byId[sx]) return;
-      listCard(byId[sx].name, sx, state.sciGoals[sx] = state.sciGoals[sx] || {}, (SCI_HINTS[sx] || {}).week); });
+      listCard(byId[sx].name, sx, state.sciGoals[sx] = state.sciGoals[sx] || {}, (SCI_HINTS[sx] || {})[per]); });
     app.appendChild(grid);
     var bk = el("button", "ghost", "← Back to Overview"); bk.onclick = function () { go("home"); }; app.appendChild(bk);
   }
@@ -2118,7 +2197,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var F = state.routineFired[tk] = state.routineFired[tk] || {}, done = (state.routineDone || {})[tk] || {}, changed = false;
     L.forEach(function (x) {
       if (!x.at || F[x.id] || done[x.id]) return;
-      if (x.days && x.days.length && x.days.indexOf(dow) < 0) return;
+      if (!rtShows(x, now)) return;
       var a = x.at.split(":"), am = +a[0] * 60 + +a[1];
       if (m < am || m > am + 90) return;
       F[x.id] = 1; changed = true; rtBanner = x;
@@ -2608,7 +2687,6 @@ li.mrow2 .label{display:flex;flex-direction:column}
     rsb.onclick = function () { if (!rsArmed) { rsArmed = true; rsb.textContent = "Press again to reset: this week, month and year go back to 0 (your memorisation stays)"; return; }
       q.memLogP = {}; save(); render(); };
     rsr.appendChild(rsb); pg0.appendChild(rsr);
-    app.appendChild(pg0);
     var readW = weekDays(ws).reduce(function (a,d) { return a + (q.readLog[dkey(d)] || 0); }, 0);
 
     // summary tiles (tap to jump)
@@ -2627,8 +2705,10 @@ li.mrow2 .label{display:flex;flex-direction:column}
         var t = document.getElementById(s.id); if (t) t.scrollIntoView({ behavior:"smooth", block:"start" }); };
       sum.appendChild(b);
     });
-    app.appendChild(sum);
+    // order: streaks, then the summary boxes, then the goals
     app.appendChild(quranStreaks(q));
+    app.appendChild(sum);
+    app.appendChild(pg0);
 
     // ---- memorisation (by ayah, counted from ayah 1) ----
     var pm = el("div", "panel"); pm.id = "q-mem";
@@ -4293,7 +4373,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var S = state.screen, L = S.log, now = new Date(), tk = dkey(now), lim = S.limit;
     var p = el("div", "panel"); p.id = "tl-screen";
     p.appendChild(el("h2", null, "Phone detox"));
-    p.appendChild(el("p", "meta", "Check your phone's screen time (Settings → Screen Time on iPhone) and log it here. Tap the buttons during the day when you feel the urge to scroll."));
+    p.appendChild(el("p", "meta", "Check your phone's screen time (Settings → Screen Time on iPhone) and log it here. Then give the day one quick rating below."));
     var f = el("div", "row slform");
     var dt = el("input"); dt.type = "date"; dt.className = "dateinp"; dt.value = tk; dt.max = tk; dt.setAttribute("aria-label", "Day");
     var hh = el("input"); hh.type = "number"; hh.min = 0; hh.max = 24; hh.placeholder = "0"; hh.setAttribute("aria-label", "Hours");
@@ -4307,42 +4387,31 @@ li.mrow2 .label{display:flex;flex-direction:column}
     f.appendChild(lab("Day", dt)); f.appendChild(lab("Hours", hh)); f.appendChild(lab("Minutes", mm));
     var sw = el("div", "slsave"); sw.appendChild(sv); f.appendChild(sw);
     p.appendChild(f);
-    // urges today
-    var te = L[tk] || {}, r0 = te.r || 0, g0 = te.g || 0;
+    // one check-in a day instead of tapping every urge
+    var CK = [["ok","In control","#3f9a78"],["mid","So-so","#d9a33a"],["bad","Lost it","#d64545"]];
+    var te = L[tk] || {};
     var ub = el("div", "urgebox");
-    var uh = el("div", "urgehd"); uh.appendChild(el("b", null, "Felt the urge to scroll?")); uh.appendChild(el("span", "meta", "Tap one each time it happens"));
+    var uh = el("div", "urgehd"); uh.appendChild(el("b", null, "How was your phone today?")); uh.appendChild(el("span", "meta", "One tap, once a day"));
     ub.appendChild(uh);
-    var btns = el("div", "urgebtns");
-    var tap = function (k) { var e = L[tk] = L[tk] || {}; e[k] = (e[k] || 0) + 1; e.last = k; urgeMsg = k; save(); render(); scrollTo_("tl-screen"); };
-    var b1 = el("button", "urgebtn ok"); b1.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><path d="M5 12l5 5L20 7"/></svg>'; b1.appendChild(el("span", null, "I resisted")); b1.appendChild(el("em", null, String(r0)));
-    b1.onclick = function () { tap("r"); };
-    var b2 = el("button", "urgebtn bad"); b2.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><path d="M6 6l12 12M18 6L6 18"/></svg>'; b2.appendChild(el("span", null, "I gave in")); b2.appendChild(el("em", null, String(g0)));
-    b2.onclick = function () { tap("g"); };
-    btns.appendChild(b1); btns.appendChild(b2); ub.appendChild(btns);
-    if (r0 + g0) {
-      var sb = el("div", "urgesplit"); var i1u = el("i", "ok"), i2u = el("i", "bad"); i1u.style.flex = r0; i2u.style.flex = g0; sb.appendChild(i1u); sb.appendChild(i2u); ub.appendChild(sb);
-      var st0 = el("div", "urgestat"); st0.appendChild(el("span", null, "Today you beat " + r0 + " of " + (r0 + g0) + " urges (" + Math.round(r0 / (r0 + g0) * 100) + "%)"));
-      var un = el("button", "linkbtn", "Undo last"); un.onclick = function () { var e = L[tk]; if (!e) return; var k = e.last && e[e.last] ? e.last : (e.g ? "g" : "r"); if (e[k]) e[k]--; delete e.last; urgeMsg = null; save(); render(); scrollTo_("tl-screen"); };
-      st0.appendChild(un); ub.appendChild(st0);
-    }
-    if (urgeMsg) {
-      var mg = el("div", "urgemsg " + (urgeMsg === "r" ? "ok" : "bad"));
-      mg.appendChild(el("p", null, urgeMsg === "r" ? "Well done. Use the moment for something better:" : "That's okay, start again now. Put the phone in another room and try one of these:"));
+    var btns = el("div", "ckbtns");
+    CK.forEach(function (o) { var b = el("button", "ckbtn" + (te.ck === o[0] ? " on" : "")); b.style.setProperty("--ck", o[2]); b.textContent = o[1];
+      b.onclick = function () { var e = L[tk] = L[tk] || {}; if (e.ck === o[0]) delete e.ck; else e.ck = o[0]; save(); render(); scrollTo_("tl-screen"); }; btns.appendChild(b); });
+    ub.appendChild(btns);
+    if (te.ck === "mid" || te.ck === "bad") {
+      var mg = el("div", "urgemsg bad");
+      mg.appendChild(el("p", null, "Tomorrow's a fresh start. Put the phone in another room tonight, or try one of these now:"));
       var ch = el("div", "urgechips");
-      [["Read a page of Qur'an","quran"],["Adhkar","adhkar"],["25-min focus","tools"],["To-do","todo"]].forEach(function (c) { var cb0 = el("button", "ghost sm", c[0] + " →"); cb0.onclick = function () { urgeMsg = null; go(c[1]); }; ch.appendChild(cb0); });
+      [["Read a page of Qur'an","quran"],["Adhkar","adhkar"],["25-min focus","tools"]].forEach(function (c) { var cb0 = el("button", "ghost sm", c[0] + " →"); cb0.onclick = function () { go(c[1]); }; ch.appendChild(cb0); });
       mg.appendChild(ch); ub.appendChild(mg);
     }
-    // last 7 days of urges
-    var u7 = [], tr7 = 0, tg7 = 0; for (var ui = 6; ui >= 0; ui--) { var ud = new Date(now); ud.setDate(ud.getDate() - ui); var ue = L[dkey(ud)] || {}; u7.push({ d:ud, r:ue.r || 0, g:ue.g || 0, k:dkey(ud) }); tr7 += ue.r || 0; tg7 += ue.g || 0; }
-    if (tr7 + tg7) {
-      var umx = Math.max.apply(null, u7.map(function (x) { return x.r + x.g; })) || 1;
-      var uw = el("div", "urgeweek");
-      u7.forEach(function (x) { var c = el("div", "uwd" + (x.k === tk ? " today" : "")); var col = el("div", "uwcol");
-        var gg = el("i", "bad"); gg.style.height = Math.round(x.g / umx * 54) + "px"; var rr = el("i", "ok"); rr.style.height = Math.round(x.r / umx * 54) + "px";
-        col.appendChild(gg); col.appendChild(rr); c.title = x.d.toDateString() + ": " + x.r + " resisted, " + x.g + " gave in";
-        c.appendChild(col); c.appendChild(el("span", null, x.d.toLocaleDateString(undefined, { weekday:"narrow" }))); uw.appendChild(c); });
+    var u7 = [], n7 = { ok:0, mid:0, bad:0 }; for (var ui = 6; ui >= 0; ui--) { var ud = new Date(now); ud.setDate(ud.getDate() - ui); var ue = L[dkey(ud)] || {}; u7.push({ d:ud, k:dkey(ud), c:ue.ck }); if (ue.ck) n7[ue.ck]++; }
+    if (n7.ok + n7.mid + n7.bad) {
+      var uw = el("div", "ckweek");
+      u7.forEach(function (x) { var c = el("div", "ckd" + (x.k === tk ? " today" : "")); var dot = el("i"); var f = CK.filter(function (o) { return o[0] === x.c; })[0];
+        if (f) { dot.style.background = f[2]; dot.style.borderColor = f[2]; } c.title = x.d.toDateString() + (f ? ": " + f[1] : ": no check-in");
+        c.appendChild(dot); c.appendChild(el("span", null, x.d.toLocaleDateString(undefined, { weekday:"narrow" }))); uw.appendChild(c); });
       var uwr = el("div", "urgeweekrow"); uwr.appendChild(uw);
-      uwr.appendChild(el("p", "meta", "Last 7 days: " + tr7 + " resisted, " + tg7 + " gave in · " + Math.round(tr7 / (tr7 + tg7) * 100) + "% won"));
+      uwr.appendChild(el("p", "meta", "Last 7 days: " + n7.ok + " in control, " + n7.mid + " so-so, " + n7.bad + " lost it"));
       ub.appendChild(uwr);
     }
     p.appendChild(ub);
@@ -4404,8 +4473,19 @@ li.mrow2 .label{display:flex;flex-direction:column}
     }
     if (wd === 1) t.push("Monday"); if (wd === 4) t.push("Thursday");
     return t.length ? { k:"sunnah", n:t.join(" · ") } : null; }
+  // Sunnah fasting plan: which voluntary fasts you're aiming for
+  var FPLAN = [["month1","1 day a month"],["white","The 3 white days"],["monthu","Mondays & Thursdays"],["dawud","Fast of Dāwūd (every other day)"]];
+  function fastPlanned(d){
+    var P = state.fast.plan || {}, tg = fastTag(d);
+    if (tg && (tg.k === "eid" || tg.k === "ramadan")) return false;
+    if (P.dawud) { var a = new Date((state.fast.dawudStart || dkey(new Date())) + "T12:00"), b = new Date(dkey(d) + "T12:00"); return Math.round((b - a) / 864e5) % 2 === 0; }
+    if (P.monthu && (d.getDay() === 1 || d.getDay() === 4)) return true;
+    var h = hijri(d); if (P.white && h && h.d >= 13 && h.d <= 15) return true;
+    return false;
+  }
   function renderFasting(){
     var F = state.fast, L = F.log, now = new Date(), tk = dkey(now);
+    F.plan = F.plan || {};
     if (!fastMonth) fastMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     var p = el("div", "panel"); p.id = "tl-fast";
     p.appendChild(el("h2", null, "Fasting"));
@@ -4417,14 +4497,31 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var pl = el("button", "ghost sm", "+"); pl.setAttribute("aria-label", "One more owed"); pl.onclick = function () { F.owed++; save(); render(); scrollTo_("tl-fast"); };
     orow.appendChild(mn); orow.appendChild(pl); ow.appendChild(orow);
     p.appendChild(ow);
+    var pb = el("div", "fplan"); pb.appendChild(el("b", null, "My Sunnah fasting plan"));
+    var pc = el("div", "fplanchips");
+    FPLAN.forEach(function (o) { var on = !!F.plan[o[0]], b = el("button", "fpchip" + (on ? " on" : ""), o[1]);
+      b.onclick = function () { if (on) delete F.plan[o[0]]; else { if (o[0] === "dawud") { F.plan = { dawud:1 }; F.dawudStart = tk; } else { delete F.plan.dawud; F.plan[o[0]] = 1; } } save(); render(); scrollTo_("tl-fast"); };
+      pc.appendChild(b); });
+    pb.appendChild(pc);
+    var anyP = Object.keys(F.plan).length;
+    if (anyP) {
+      var mY = now.getFullYear(), mM = now.getMonth(), dimN = new Date(mY, mM + 1, 0).getDate(), plN = 0, plDone = 0, fM = 0;
+      for (var pdn = 1; pdn <= dimN; pdn++) { var pd = new Date(mY, mM, pdn), pk = dkey(pd); if (L[pk]) fM++; if (fastPlanned(pd)) { plN++; if (L[pk]) plDone++; } }
+      var txt;
+      if (!plN && F.plan.month1) txt = fM >= 1 ? "This month's fast is done, alḥamdulillāh." : "No fast yet this month: pick any day.";
+      else txt = "This month: " + plDone + " of " + plN + " planned fasts done" + (F.plan.month1 && !plN ? "" : "") + ".";
+      pb.appendChild(el("p", "meta", txt + (F.plan.dawud ? " Fast one day, eat the next, counted from the day you switched this on." : "") + " Planned days have a dotted outline on the calendar."));
+    } else pb.appendChild(el("p", "meta", "Pick what you're aiming for and the days will be marked on the calendar below."));
+    p.appendChild(pb);
     // stats
     var y = String(now.getFullYear()), mk = tk.slice(0, 7), cm = 0, cy = 0, cq = 0;
     Object.keys(L).forEach(function (k) { if (k.slice(0, 7) === mk) cm++; if (k.slice(0, 4) === y) { cy++; if (L[k] === "qada") cq++; } });
-    var nx = []; for (var i = 1; i <= 21 && nx.length < 3; i++) { var d = new Date(now); d.setDate(d.getDate() + i); var tg = fastTag(d); if (tg && tg.k === "sunnah") nx.push({ d:d, t:tg }); }
+    var nx = []; for (var i = 1; i <= 21 && nx.length < 3; i++) { var d = new Date(now); d.setDate(d.getDate() + i); var tg = fastTag(d);
+      if (Object.keys(F.plan).length && !F.plan.month1 ? fastPlanned(d) : (tg && tg.k === "sunnah") || fastPlanned(d)) nx.push({ d:d, t:tg && tg.k === "sunnah" ? tg : { n:"Planned" } }); }
     var stats = el("div", "fstat3");
     [["This month", cm + (cm === 1 ? " fast" : " fasts"), now.toLocaleDateString(undefined, { month:"long" })],
      ["This year", cy + (cy === 1 ? " fast" : " fasts"), cq + " of them make-up"],
-     ["Next Sunnah fast", nx.length ? nx[0].d.toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" }) : "–", nx.length ? nx[0].t.n : ""]]
+     [Object.keys(F.plan).length ? "Next planned fast" : "Next Sunnah fast", nx.length ? nx[0].d.toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" }) : "–", nx.length ? nx[0].t.n : ""]]
       .forEach(function (x) { var c = el("div", "fs3"); c.appendChild(el("span", null, x[0])); c.appendChild(el("b", null, x[1])); c.appendChild(el("small", null, x[2])); stats.appendChild(c); });
     p.appendChild(stats);
     // calendar
@@ -4440,7 +4537,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     for (var b = 0; b < off; b++) g.appendChild(el("span"));
     for (var dn = 1; dn <= dim; dn++) (function (dn) {
       var d = new Date(first.getFullYear(), first.getMonth(), dn), k = dkey(d), tg = fastTag(d), v = L[k], h = hijri(d);
-      var c = el("button", "fday" + (tg ? " " + tg.k : "") + (v ? " " + v : "") + (k === tk ? " today" : "") + (k > tk ? " future" : ""));
+      var c = el("button", "fday" + (tg ? " " + tg.k : "") + (!v && fastPlanned(d) ? " plan" : "") + (v ? " " + v : "") + (k === tk ? " today" : "") + (k > tk ? " future" : ""));
       c.appendChild(el("b", null, String(dn))); if (h) c.appendChild(el("small", null, String(h.d)));
       c.title = d.toDateString() + (tg ? " · " + tg.n : "") + (v ? " · fasted" + (v === "qada" ? " (make-up)" : "") : "");
       c.onclick = function () {
@@ -4451,7 +4548,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
       g.appendChild(c); })(dn);
     p.appendChild(g);
     var key = el("div", "fkey");
-    [["fast", "Fasted"], ["qada", "Make-up fast"], ["sunnah", "Sunnah day"], ["ramadan", "Ramaḍān"], ["eid", "No fasting"]].forEach(function (x) { var s2 = el("span"); s2.appendChild(el("i", "fk " + x[0])); s2.appendChild(document.createTextNode(x[1])); key.appendChild(s2); });
+    [["fast", "Fasted"], ["qada", "Make-up fast"], ["plan", "Planned"], ["sunnah", "Sunnah day"], ["ramadan", "Ramaḍān"], ["eid", "No fasting"]].forEach(function (x) { var s2 = el("span"); s2.appendChild(el("i", "fk " + x[0])); s2.appendChild(document.createTextNode(x[1])); key.appendChild(s2); });
     p.appendChild(key);
     p.appendChild(el("p", "meta", "Tap a day once for a fast, twice for a make-up fast (it takes one off what you owe), three times to clear it. Small numbers are the Hijri date (Umm al-Qurā); it can differ by a day from your local moon-sighting."));
     if (nx.length > 1) { p.appendChild(el("h3", null, "Coming up"));
