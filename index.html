@@ -1507,7 +1507,8 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var sb = el("button", "navsearch"); sb.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'; sb.appendChild(el("span", null, "Search")); sb.appendChild(el("kbd", null, "Ctrl K"));
     sb.onclick = openSearch; navEl.appendChild(sb);
     if (PINS.length) { navEl.appendChild(el("div", "navlbl", "Pinned")); PINS.forEach(function (id) { var b = navBtn(byId[id], false); b.classList.add("pinned"); navEl.appendChild(b); }); navEl.appendChild(el("div", "navsep")); }
-    var nb0 = navBtn; navBtn = function (p, child) { if (navOff(p.id)) { var x = el("span"); x.hidden = true; return x; } return nb0(p, child); };
+    var nb0 = navBtn; var HAS_KIDS = function (id) { return PAGES.some(function (x) { return x.parent === id; }); };
+    navBtn = function (p, child) { if (navOff(p.id) || (PINS.indexOf(p.id) >= 0 && !HAS_KIDS(p.id))) { var x = el("span"); x.hidden = true; return x; } return nb0(p, child); };
     PAGES.forEach(function (p) {
       if (p.group) return;
       if (p.id === "settings") navEl.appendChild(el("div", "spacer"));
@@ -2156,7 +2157,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   // ---------- sidebar: hide sections, pin favourites ----------
   function sidebarPanel(){
     var p = el("div", "panel"); p.id = "set-side"; p.appendChild(el("h2", null, "Sidebar"));
-    p.appendChild(el("p", "meta", "Pin up to 6 sections you use most so they sit at the top, and switch off the ones you don't use. Hidden sections keep their data, and search still finds them."));
+    p.appendChild(el("p", "meta", "Pin up to 6 sections you use most: they move to the top of the sidebar. (A heading with sections inside it, like Work, also stays in its place so its sections still have a home.) Switch off the ones you don't use. Hidden sections keep their data, and search still finds them."));
     var H = state.navHidden = state.navHidden || {}, P = state.navPins = state.navPins || [];
     var ul = el("div", "sidelist");
     PAGES.forEach(function (pg) { if (pg.id === "home" || pg.id === "settings") return;
