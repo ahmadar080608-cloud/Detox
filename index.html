@@ -4362,6 +4362,15 @@ li.mrow2 .label{display:flex;flex-direction:column}
   // ---------- Tools: screen-time detox ----------
   state.screen = state.screen || {}; state.screen.log = state.screen.log || {}; state.screen.limit = state.screen.limit || 120;
   function mfmt(m){ m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : "") : m + "m"; }
+  // re-draw without the page jumping: keep the panel exactly where it was on screen
+  function stayRender(id){
+    var x = document.getElementById(id), t0 = x ? x.getBoundingClientRect().top : null;
+    render();
+    var y = document.getElementById(id); if (t0 == null || !y) return;
+    var d = y.getBoundingClientRect().top - t0; if (!d) return;
+    window.scrollBy(0, d);
+    var m = document.getElementById("app"); if (m && m.scrollHeight > m.clientHeight + 5) m.scrollTop += y.getBoundingClientRect().top - t0;
+  }
   function scrollTo_(id){ var x = document.getElementById(id); if (x) x.scrollIntoView({ block:"start" }); }
   var urgeMsg = null;
   function renderScreen(){
@@ -4492,14 +4501,14 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var ow = el("div", "fowed");
     var ol = el("div"); ol.appendChild(el("span", "meta", "Make-up fasts (qaḍā’) still owed")); ol.appendChild(el("b", null, String(F.owed))); ow.appendChild(ol);
     var orow = el("div", "row");
-    var mn = el("button", "ghost sm", "−"); mn.setAttribute("aria-label", "One fewer owed"); mn.onclick = function () { F.owed = Math.max(0, F.owed - 1); save(); render(); scrollTo_("tl-fast"); };
-    var pl = el("button", "ghost sm", "+"); pl.setAttribute("aria-label", "One more owed"); pl.onclick = function () { F.owed++; save(); render(); scrollTo_("tl-fast"); };
+    var mn = el("button", "ghost sm", "−"); mn.setAttribute("aria-label", "One fewer owed"); mn.onclick = function () { F.owed = Math.max(0, F.owed - 1); save(); stayRender("tl-fast"); };
+    var pl = el("button", "ghost sm", "+"); pl.setAttribute("aria-label", "One more owed"); pl.onclick = function () { F.owed++; save(); stayRender("tl-fast"); };
     orow.appendChild(mn); orow.appendChild(pl); ow.appendChild(orow);
     p.appendChild(ow);
     var pb = el("div", "fplan"); pb.appendChild(el("b", null, "My Sunnah fasting plan"));
     var pc = el("div", "fplanchips");
     FPLAN.forEach(function (o) { var on = !!F.plan[o[0]], b = el("button", "fpchip" + (on ? " on" : ""), o[1]);
-      b.onclick = function () { if (on) delete F.plan[o[0]]; else { if (o[0] === "dawud") { F.plan = { dawud:1 }; F.dawudStart = tk; } else { delete F.plan.dawud; F.plan[o[0]] = 1; } } save(); render(); scrollTo_("tl-fast"); };
+      b.onclick = function () { if (on) delete F.plan[o[0]]; else { if (o[0] === "dawud") { F.plan = { dawud:1 }; F.dawudStart = tk; } else { delete F.plan.dawud; F.plan[o[0]] = 1; } } save(); stayRender("tl-fast"); };
       pc.appendChild(b); });
     pb.appendChild(pc);
     var anyP = Object.keys(F.plan).length;
@@ -4525,8 +4534,8 @@ li.mrow2 .label{display:flex;flex-direction:column}
     p.appendChild(stats);
     // calendar
     var hd = el("div", "fcalhead");
-    var pv = el("button", "ghost sm", "‹"); pv.setAttribute("aria-label", "Previous month"); pv.onclick = function () { fastMonth = new Date(fastMonth.getFullYear(), fastMonth.getMonth() - 1, 1); render(); scrollTo_("tl-fast"); };
-    var nxb = el("button", "ghost sm", "›"); nxb.setAttribute("aria-label", "Next month"); nxb.onclick = function () { fastMonth = new Date(fastMonth.getFullYear(), fastMonth.getMonth() + 1, 1); render(); scrollTo_("tl-fast"); };
+    var pv = el("button", "ghost sm", "‹"); pv.setAttribute("aria-label", "Previous month"); pv.onclick = function () { fastMonth = new Date(fastMonth.getFullYear(), fastMonth.getMonth() - 1, 1); stayRender("tl-fast"); };
+    var nxb = el("button", "ghost sm", "›"); nxb.setAttribute("aria-label", "Next month"); nxb.onclick = function () { fastMonth = new Date(fastMonth.getFullYear(), fastMonth.getMonth() + 1, 1); stayRender("tl-fast"); };
     var tt = el("div"); tt.appendChild(el("b", null, fastMonth.toLocaleDateString(undefined, { month:"long", year:"numeric" })));
     if (HIJM) { var a1 = HIJM.format(fastMonth), a2 = HIJM.format(new Date(fastMonth.getFullYear(), fastMonth.getMonth() + 1, 0)); tt.appendChild(el("span", "meta", " · " + (a1 === a2 ? a1 : a1.replace(/ \d+ AH$/, "") + " – " + a2))); }
     hd.appendChild(pv); hd.appendChild(tt); hd.appendChild(nxb); p.appendChild(hd);
@@ -4543,7 +4552,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
         if (tg && tg.k === "eid") { alertMsg("Fasting isn't allowed on " + tg.n.split(" —")[0] + "."); return; }
         var cur = L[k], nxt = !cur ? "fast" : cur === "fast" ? "qada" : null;
         if (cur === "qada") F.owed++; if (nxt === "qada") F.owed = Math.max(0, F.owed - 1);
-        if (nxt) L[k] = nxt; else delete L[k]; save(); render(); scrollTo_("tl-fast"); };
+        if (nxt) L[k] = nxt; else delete L[k]; save(); stayRender("tl-fast"); };
       g.appendChild(c); })(dn);
     p.appendChild(g);
     var key = el("div", "fkey");
