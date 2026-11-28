@@ -896,17 +896,6 @@ li.mrow2{gap:12px}
 @media (max-width:1100px){.toprow{grid-template-columns:1fr}}
 
 
-/* merged Arabic website */
-#arWrap{margin-left:250px;padding:0 56px 60px;max-width:1140px}
-body.ar-on main{padding-bottom:12px}
-.arbar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.arbar b{font-family:Amiri,Inter,serif;font-size:18px}
-.arbar .ghost{text-decoration:none;padding:9px 16px}
-#arFrame{width:100%;height:calc(100vh - 90px);min-height:620px;border:0;border-radius:var(--r);background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.12)}
-body.arfull #arWrap{position:fixed;inset:0;margin:0;padding:10px;max-width:none;z-index:95;background:var(--bg)}
-body.arfull #arFrame{height:calc(100vh - 70px);min-height:0}
-.subtabs.artabs{margin-top:-8px}
-@media (max-width:899px){#arWrap{margin-left:0;padding:0 10px 100px}#arFrame{height:calc(100vh - 170px);min-height:480px;border-radius:14px}.arbar b{font-size:15px}}
 
 
 /* mini calendar under the Day view */
@@ -1316,11 +1305,6 @@ li.mrow2 .label{display:flex;flex-direction:column}
   <div class="side-one" id="sideOne"></div>
 </header>
 <main id="app"></main>
-<section id="arWrap" hidden>
-  <div class="arbar">
-    <span class="row"><a class="ghost" id="arNewTab" target="_blank" rel="noopener">Open in new tab</a><button class="cta" id="arFullBtn">Full screen</button></span></div>
-  <div id="arFrameHost"></div>
-</section>
 
 <script src="schedule.js?v=20261123d"></script>
 <script src="adhkar.js?v=20261120b"></script>
@@ -2257,15 +2241,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var open = items.filter(function (t) { return !t.done; }).length;
     app.appendChild(pageHead(p0, open + " open"));
     if (p0.group === "islamic") app.appendChild(subTabs());
-    if (sec === "arabic") {
-      var at = el("div", "subtabs artabs");
-      [["goals","Goals & tasks"],["practice","Practice"]].forEach(function (o) {
-        var b = el("button", (state.arTab || "goals") === o[0] ? "on" : null, o[1]);
-        b.onclick = function () { state.arTab = o[0]; save(); render(); window.scrollTo(0, 0); }; at.appendChild(b); });
-      app.appendChild(at);
-      if ((state.arTab || "goals") === "practice") return;
-      renderArabicGoals();
-    }
+    if (sec === "arabic") renderArabicGoals();
     if (sec === "university" || p0.parent === "university") app.appendChild(yearTabs());
     if (NAV_GROUPS[sec]) { app.appendChild(groupTabs(sec, NAV_GROUPS[sec])); renderGroupHome(sec, NAV_GROUPS[sec]); }
     if (sec === "university") { renderCountdowns("uni@y" + state.uniYear);
@@ -3772,7 +3748,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     business:  { noun:"idea",     list:"Ideas",     statuses:[["idea","Idea","#9aa0a6"],["research","Researching","#d9a33a"],["test","Testing","#6c9bd2"],["live","Running","#3f9a78"],["park","Parked","#b5482f"]], ph:"e.g. Gardening service in North London" },
     isoc:      { noun:"event or idea", list:"Events & ideas", statuses:[["idea","Idea","#9aa0a6"],["plan","Planning","#d9a33a"],["ready","Booked / ready","#6c9bd2"],["done","Done","#3f9a78"]], ph:"e.g. Weekly halaqah, Islamic trivia night, reminder video" },
     ambitions: { noun:"ambition", list:"My ambitions", statuses:[["dream","Dream","#c58af9"],["plan","Planning","#d9a33a"],["doing","In progress","#6c9bd2"],["done","Achieved","#3f9a78"]], ph:"e.g. Memorise the whole Qur'an, perform Hajj, open my own dental practice", cats:true },
-    tutoring:  { noun:"session",  list:"Sessions",  statuses:[["plan","Planned","#9aa0a6"],["done","Taught","#6c9bd2"],["paid","Paid","#3f9a78"]], ph:"Topic, e.g. Cell transport", dated:true }
+    tutoring:  { noun:"session",  list:"Sessions",  statuses:[["none","Not planned","#c9c4bd"],["plan","Planned","#9aa0a6"],["done","Taught","#6c9bd2"],["paid","Paid","#3f9a78"]], ph:"Topic, e.g. Cell transport", dated:true, def:"plan" }
   };
   var trkFilter = {}, trkNote = null, trkBulk = {}, trkMod = {}, trkTopicOpen = {};
   // University modules and their topics (Lectures, Tutorials, Seminars)
@@ -3957,7 +3933,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var r = el("div", "row"); r.style.margin = "12px 0 4px";
     var ti = el("input"); ti.type = "text"; ti.maxLength = 160; ti.placeholder = cfg.ph; ti.setAttribute("aria-label", "New " + cfg.noun);
     var dt = el("input"); dt.type = "date"; dt.className = "dateinp"; dt.setAttribute("aria-label", "Date"); if (cfg.dated) dt.value = tk;
-    var ss = statusSelect(cfg, cfg.statuses[0][0], function (v) { ss.value = v; var c = stInfo(cfg, v)[2]; ss.style.color = c; ss.style.borderColor = c; ss.style.background = "color-mix(in srgb," + c + " 14%,var(--bg))"; });
+    var ss = statusSelect(cfg, cfg.def || cfg.statuses[0][0], function (v) { ss.value = v; var c = stInfo(cfg, v)[2]; ss.style.color = c; ss.style.borderColor = c; ss.style.background = "color-mix(in srgb," + c + " 14%,var(--bg))"; });
     var ab = el("button", "cta"); ab.appendChild(icon("plus")); ab.appendChild(document.createTextNode("Add"));
     var tutNew = null;
     if (sec === "tutoring") { state.tut = state.tut || {}; tutNew = Object.assign({}, state.tut.last || {}); }
@@ -4296,22 +4272,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     return d;
   }
 
-  // the Arabic website, shown inside the Arabic page
-  if (!state.arTabV2) { state.arTab = "goals"; state.arTabV2 = true; }
-  var AR_URL = "https://ahmadar080608-cloud.github.io/Arabic-Website/", arFrame = null;
-  function syncArabic(){
-    var wrap = document.getElementById("arWrap"), show = state.tab === "arabic" && (state.arTab || "goals") === "practice";
-    wrap.hidden = !show; document.body.classList.toggle("ar-on", show);
-    if (!show) { document.body.classList.remove("arfull"); return; }
-    if (!arFrame) {
-      arFrame = document.createElement("iframe"); arFrame.id = "arFrame"; arFrame.title = "My Arabic Journey";
-      arFrame.src = AR_URL; arFrame.setAttribute("allow", "clipboard-write; fullscreen; autoplay");
-      document.getElementById("arFrameHost").appendChild(arFrame);
-      document.getElementById("arNewTab").href = AR_URL;
-      document.getElementById("arFullBtn").onclick = function () { var on = document.body.classList.toggle("arfull"); this.textContent = on ? "Exit full screen" : "Full screen"; };
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("arfull")) document.getElementById("arFullBtn").click(); });
-    }
-  }
+  delete state.arTab; delete state.arTabV2;
 
   // ---------- Tools: focus stats ----------
   state.focusLog = state.focusLog || {};   // "YYYY-MM-DD" -> { n: blocks, m: minutes, s: { section: minutes } }
@@ -5544,7 +5505,6 @@ li.mrow2 .label{display:flex;flex-direction:column}
     else if (t === "weekgoals") renderWeekGoals();
     else if (t === "settings") renderSettings();
     else renderTasks(t);
-    syncArabic();
   }
   window.addEventListener("resize", function () { renderNav(); });
   render();
