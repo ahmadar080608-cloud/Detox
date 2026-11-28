@@ -987,11 +987,6 @@ li.mrow2{gap:12px}
 .fitline polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
 .fitline circle{fill:var(--card);stroke:var(--accent);stroke-width:2}
 .fitline text{font-size:11px;fill:var(--muted);text-anchor:middle}
-.ckbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-.ckbtn{font:inherit;font-weight:700;font-size:14px;padding:12px 8px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ck) 55%,transparent);background:transparent;color:var(--ck);cursor:pointer}
-.ckbtn.on{background:var(--ck);color:#fff;border-color:var(--ck)}
-.ckweek{display:flex;gap:10px}.ckd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
-.ckd i{width:18px;height:18px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ink) 25%,transparent)}.ckd.today span{font-weight:800;color:var(--ink)}
 .urgebox{border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:4px 0 16px;background:var(--bg)}
 .urgehd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.urgehd b{font-size:16px}
 .urgebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -4373,46 +4368,50 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var S = state.screen, L = S.log, now = new Date(), tk = dkey(now), lim = S.limit;
     var p = el("div", "panel"); p.id = "tl-screen";
     p.appendChild(el("h2", null, "Phone detox"));
-    p.appendChild(el("p", "meta", "Check your phone's screen time (Settings → Screen Time on iPhone) and log it here. Then give the day one quick rating below."));
+    p.appendChild(el("p", "meta", "Each evening, copy two numbers from your iPhone (Settings → Screen Time → See All App & Website Activity): your screen time, and Pickups further down that page."));
     var f = el("div", "row slform");
     var dt = el("input"); dt.type = "date"; dt.className = "dateinp"; dt.value = tk; dt.max = tk; dt.setAttribute("aria-label", "Day");
     var hh = el("input"); hh.type = "number"; hh.min = 0; hh.max = 24; hh.placeholder = "0"; hh.setAttribute("aria-label", "Hours");
     var mm = el("input"); mm.type = "number"; mm.min = 0; mm.max = 59; mm.placeholder = "0"; mm.setAttribute("aria-label", "Minutes");
-    var fill = function () { var e = L[dt.value]; if (e && e.m != null) { hh.value = Math.floor(e.m / 60); mm.value = e.m % 60; } else { hh.value = ""; mm.value = ""; } };
+    var pk = el("input"); pk.type = "number"; pk.min = 0; pk.max = 2000; pk.placeholder = "0"; pk.setAttribute("aria-label", "Pickups");
+    var fill = function () { var e = L[dt.value]; if (e && e.m != null) { hh.value = Math.floor(e.m / 60); mm.value = e.m % 60; } else { hh.value = ""; mm.value = ""; } pk.value = e && e.pk != null ? e.pk : ""; };
     dt.onchange = fill; fill();
     var lab = function (t, inp) { var w = el("label", "sllab"); w.appendChild(el("span", null, t)); w.appendChild(inp); return w; };
-    var sv = el("button", "cta"); sv.appendChild(icon("plus")); sv.appendChild(document.createTextNode("Save screen time"));
-    sv.onclick = function () { var m = (parseInt(hh.value, 10) || 0) * 60 + (parseInt(mm.value, 10) || 0); if (!dt.value) return;
-      var e = L[dt.value] = L[dt.value] || {}; e.m = Math.min(1440, m); save(); render(); scrollTo_("tl-screen"); };
-    f.appendChild(lab("Day", dt)); f.appendChild(lab("Hours", hh)); f.appendChild(lab("Minutes", mm));
+    var sv = el("button", "cta"); sv.appendChild(icon("plus")); sv.appendChild(document.createTextNode("Save"));
+    sv.onclick = function () { if (!dt.value) return; var hasT = hh.value !== "" || mm.value !== "", hasP = pk.value !== "";
+      if (!hasT && !hasP) { hh.focus(); return; }
+      var e = L[dt.value] = L[dt.value] || {};
+      if (hasT) e.m = Math.min(1440, (parseInt(hh.value, 10) || 0) * 60 + (parseInt(mm.value, 10) || 0));
+      if (hasP) e.pk = Math.max(0, parseInt(pk.value, 10) || 0);
+      save(); render(); scrollTo_("tl-screen"); };
+    f.appendChild(lab("Day", dt)); f.appendChild(lab("Hours", hh)); f.appendChild(lab("Minutes", mm)); f.appendChild(lab("Pickups", pk));
     var sw = el("div", "slsave"); sw.appendChild(sv); f.appendChild(sw);
     p.appendChild(f);
-    // one check-in a day instead of tapping every urge
-    var CK = [["ok","In control","#3f9a78"],["mid","So-so","#d9a33a"],["bad","Lost it","#d64545"]];
+    // pickups: how many times you picked the phone up (typed in from Screen Time)
     var te = L[tk] || {};
-    var ub = el("div", "urgebox");
-    var uh = el("div", "urgehd"); uh.appendChild(el("b", null, "How was your phone today?")); uh.appendChild(el("span", "meta", "One tap, once a day"));
+    var ub = el("div", "urgebox pkbox");
+    var uh = el("div", "urgehd"); uh.appendChild(el("b", null, "Pickups")); uh.appendChild(el("span", "meta", "Times you picked up your phone"));
     ub.appendChild(uh);
-    var btns = el("div", "ckbtns");
-    CK.forEach(function (o) { var b = el("button", "ckbtn" + (te.ck === o[0] ? " on" : "")); b.style.setProperty("--ck", o[2]); b.textContent = o[1];
-      b.onclick = function () { var e = L[tk] = L[tk] || {}; if (e.ck === o[0]) delete e.ck; else e.ck = o[0]; save(); render(); scrollTo_("tl-screen"); }; btns.appendChild(b); });
-    ub.appendChild(btns);
-    if (te.ck === "mid" || te.ck === "bad") {
-      var mg = el("div", "urgemsg bad");
-      mg.appendChild(el("p", null, "Tomorrow's a fresh start. Put the phone in another room tonight, or try one of these now:"));
-      var ch = el("div", "urgechips");
-      [["Read a page of Qur'an","quran"],["Adhkar","adhkar"],["25-min focus","tools"]].forEach(function (c) { var cb0 = el("button", "ghost sm", c[0] + " →"); cb0.onclick = function () { go(c[1]); }; ch.appendChild(cb0); });
-      mg.appendChild(ch); ub.appendChild(mg);
-    }
-    var u7 = [], n7 = { ok:0, mid:0, bad:0 }; for (var ui = 6; ui >= 0; ui--) { var ud = new Date(now); ud.setDate(ud.getDate() - ui); var ue = L[dkey(ud)] || {}; u7.push({ d:ud, k:dkey(ud), c:ue.ck }); if (ue.ck) n7[ue.ck]++; }
-    if (n7.ok + n7.mid + n7.bad) {
-      var uw = el("div", "ckweek");
-      u7.forEach(function (x) { var c = el("div", "ckd" + (x.k === tk ? " today" : "")); var dot = el("i"); var f = CK.filter(function (o) { return o[0] === x.c; })[0];
-        if (f) { dot.style.background = f[2]; dot.style.borderColor = f[2]; } c.title = x.d.toDateString() + (f ? ": " + f[1] : ": no check-in");
-        c.appendChild(dot); c.appendChild(el("span", null, x.d.toLocaleDateString(undefined, { weekday:"narrow" }))); uw.appendChild(c); });
-      var uwr = el("div", "urgeweekrow"); uwr.appendChild(uw);
-      uwr.appendChild(el("p", "meta", "Last 7 days: " + n7.ok + " in control, " + n7.mid + " so-so, " + n7.bad + " lost it"));
-      ub.appendChild(uwr);
+    var pkD = [], pkPrev = []; for (var ui = 13; ui >= 0; ui--) { var ud = new Date(now); ud.setDate(ud.getDate() - ui); var ue = L[dkey(ud)] || {}; (ui < 7 ? pkD : pkPrev).push({ d:ud, k:dkey(ud), v:ue.pk }); }
+    var pkGot = pkD.filter(function (x) { return x.v != null; }), pkPG = pkPrev.filter(function (x) { return x.v != null; });
+    var pkAvg = pkGot.length ? pkGot.reduce(function (a0, x) { return a0 + x.v; }, 0) / pkGot.length : null;
+    var pkPA = pkPG.length ? pkPG.reduce(function (a0, x) { return a0 + x.v; }, 0) / pkPG.length : null;
+    var yd = new Date(now); yd.setDate(yd.getDate() - 1); var yv = (L[dkey(yd)] || {}).pk;
+    var trend = pkAvg != null && pkPA != null && pkPA > 0 ? Math.round((pkAvg - pkPA) / pkPA * 100) : null;
+    var pst = el("div", "fstat3");
+    [["Today", te.pk != null ? String(te.pk) : "Not logged", te.pk != null && yv != null ? (te.pk <= yv ? (yv - te.pk) + " fewer than yesterday" : (te.pk - yv) + " more than yesterday") : "from Screen Time"],
+     ["7-day average", pkAvg != null ? String(Math.round(pkAvg)) : "–", pkAvg != null ? Math.round(pkAvg / 16) + " an hour, if you're awake 16h" : "log a few days"],
+     ["vs the week before", trend == null ? "–" : (trend <= 0 ? "↓ " + Math.abs(trend) + "%" : "↑ " + trend + "%"), trend == null ? "needs two weeks of logs" : trend <= 0 ? "fewer pickups, keep going" : "more pickups than before"]]
+      .forEach(function (x) { var c = el("div", "fs3"); c.appendChild(el("span", null, x[0])); c.appendChild(el("b", null, x[1])); c.appendChild(el("small", null, x[2])); pst.appendChild(c); });
+    ub.appendChild(pst);
+    if (pkGot.length) {
+      var pmx = Math.max.apply(null, pkGot.map(function (x) { return x.v; })) || 1;
+      var pb = el("div", "slbars pkbars");
+      pkD.forEach(function (x) { var c = el("div", "slbar" + (x.k === tk ? " today" : "")), b = el("i");
+        if (x.v != null) { b.style.height = Math.max(4, Math.round(x.v / pmx * 100)) + "px"; b.className = pkAvg != null && x.v <= pkAvg ? "ok" : "mid"; c.title = x.d.toDateString() + ": " + x.v + " pickups"; }
+        c.appendChild(el("em", null, x.v != null ? String(x.v) : "")); c.appendChild(b);
+        c.appendChild(el("span", null, x.d.toLocaleDateString(undefined, { weekday:"short" }))); pb.appendChild(c); });
+      ub.appendChild(pb);
     }
     p.appendChild(ub);
     // stats
@@ -4578,6 +4577,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var pg = function (x) { x = Math.max(0, x); return fmtP(x) + (x === 1 ? " page" : " pages"); };
     return [["Weekly goals", gT ? gD + " of " + gT + " done" : "none set"], ["Qur’an memorised", pg(mp)], ["Qur’an revised", pg(rp)], ["Focus", fb + " blocks · " + mfmt(fm)], ["Tasks done", String(td)], ["Sleep average", sl.length ? hm(sl.reduce(function (x, y) { return x + y; }, 0) / sl.length) : "not logged"],
       ["Phone average", sc.length ? mfmt(sc.reduce(function (x, y) { return x + y; }, 0) / sc.length) + " a day" : "not logged"],
+      ["Pickups average", (function () { var v = Object.keys((state.screen || {}).log || {}).filter(function (k) { return inW(k) && state.screen.log[k].pk != null; }).map(function (k) { return state.screen.log[k].pk; }); return v.length ? Math.round(v.reduce(function (x, y) { return x + y; }, 0) / v.length) + " a day" : "not logged"; })()],
       ["Morning & evening adhkār", ad + " of 7 days"], ["Qur’an read", qr + (qr === 1 ? " page" : " pages")], ["Fasts", String(fa)], ["Workouts", wo.length + " · " + mfmt(wo.reduce(function (x, w) { return x + (w.min || 0); }, 0))]];
   }
   function renderMuhasabah(){
