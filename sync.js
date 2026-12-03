@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp }
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = initializeApp({
@@ -30,7 +30,8 @@ const NICE = {
 };
 const nice = e => NICE[e?.code] || (e?.message || "Something went wrong.").replace(/^Firebase: /, "");
 
-const SY = window.DetoxSync = { ready: true, user: null, status: "out", last: 0, err: "", rules: false, ask: null };
+const SY = window.DetoxSync = { ready: true, user: null, status: "out", last: 0, err: "", rules: false, ask: null,
+  projectId: app.options.projectId, apiKey: app.options.apiKey, widget: { at: 0, err: "", rules: false } };
 const paint = () => { try { D() && D().onSync && D().onSync(); } catch (e) {} };
 
 // ---------- helpers ----------
@@ -89,7 +90,7 @@ async function pull(initial) {
       return take(d.s, cloudT, "Loaded your latest changes from your other device.");
     }
     ready = true;
-    if (changed) await push(); else { SY.status = "synced"; SY.last = Date.now(); SY.err = ""; paint(); }
+    if (changed) await push(); else { SY.status = "synced"; SY.last = Date.now(); SY.err = ""; paint(); publishWidget(false); }
   } catch (e) { fail(e); }
 }
 function fail(e) {
@@ -112,6 +113,7 @@ async function push() {
     SY.status = "synced"; SY.last = Date.now(); SY.err = ""; SY.rules = false;
   } catch (e) { fail(e); }
   pushing = false; paint();
+  publishWidget(false);
   if (again) { again = false; push(); }
 }
 SY.changed = () => { if (!SY.user || !ready) return; clearTimeout(timer); timer = setTimeout(push, 2000); };
@@ -129,6 +131,40 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") { if (timer) { clearTimeout(timer); timer = null; push(); } }
   else if (ready && Date.now() - lastPull > 30000) pull(false);
 });
+
+// ---------- home-screen widget ----------
+// The widget (Scriptable on iPhone) can't sign in, so the app publishes just the routine (titles, times, colours)
+// to detoxWidget/{private random key}. Only someone with that key can read it; only this account can change it.
+let wBusy = false, wAgain = false;
+const wKey = () => { try { const s = D().getState().sched; return (s && s.widgetKey) || ""; } catch (e) { return ""; } };
+async function publishWidget(force) {
+  const key = wKey();
+  if (!SY.user || !ready || !key || !window.DetoxSchedule || !window.DetoxSchedule.feed) return;
+  if (wBusy) { wAgain = true; return; }
+  const str = JSON.stringify(window.DetoxSchedule.feed()), hk = "detox.widgetHash." + key;
+  const h = str.length + ":" + hash({ s: str });
+  if (!force && localStorage.getItem(hk) === h) { if (!SY.widget.at) SY.widget.at = +localStorage.getItem(hk + ".t") || Date.now(); return; }
+  wBusy = true;
+  try {
+    await setDoc(doc(db, "detoxWidget", key), { uid: SY.user.uid, s: str, t: Date.now() });
+    SY.widget = { at: Date.now(), err: "", rules: false };
+    try { localStorage.setItem(hk, h); localStorage.setItem(hk + ".t", String(SY.widget.at)); } catch (e) {}
+  } catch (e) {
+    const m = nice(e);
+    SY.widget = { at: 0, err: m === "RULES" ? "" : m, rules: m === "RULES" };
+  }
+  wBusy = false; paint();
+  if (wAgain) { wAgain = false; publishWidget(false); }
+}
+SY.widgetNow = () => publishWidget(true);
+SY.widgetOff = async (key) => {
+  if (!SY.user || !key) return;
+  try { await deleteDoc(doc(db, "detoxWidget", key)); } catch (e) {}
+  try { localStorage.removeItem("detox.widgetHash." + key); localStorage.removeItem("detox.widgetHash." + key + ".t"); } catch (e) {}
+  SY.widget = { at: 0, err: "", rules: false }; paint();
+};
+// the feed covers the next 14 days from today, so refresh it at least once a day while the app is open
+setInterval(() => publishWidget(false), 30 * 60000);
 
 // ---------- sign in / out ----------
 function provider(withScopes) {

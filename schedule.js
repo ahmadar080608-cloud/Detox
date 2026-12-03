@@ -690,6 +690,88 @@
     if (V.edit) app.appendChild(editor());
   }
 
+  // ---------- home-screen widget (iPhone/iPad, through the free Scriptable app) ----------
+  var WRULES = "    match /detoxWidget/{key} {\n      allow get: if true;\n      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;\n      allow update: if request.auth != null && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid;\n      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;\n    }";
+  var WT = { text: null, loading: false };
+  function newKey() { var a = new Uint8Array(18), s = ""; try { crypto.getRandomValues(a); } catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.random() * 256; } for (var j = 0; j < a.length; j++) s += ("0" + a[j].toString(16)).slice(-2); return s; }
+  function widgetScript(src) {
+    var Y = window.DetoxSync, site = location.origin + location.pathname.replace(/index\.html$/, "");
+    return src.split("__KEY__").join(S().widgetKey).split("__PROJECT__").join(Y.projectId).split("__APIKEY__").join(Y.apiKey).split("__SITE__").join(site);
+  }
+  function copyText(t, btn, done) {
+    var ok = function () { btn.textContent = done; };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(ok, function () { fallback(); }); return; } } catch (e) {}
+    fallback();
+    function fallback() { var ta = el("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} ta.remove(); }
+  }
+  function widgetRow(tp) {
+    var s = S(), Y = window.DetoxSync, W = (Y && Y.widget) || {};
+    var r = el("div", "setrow");
+    var l = el("div", "sl"); l.appendChild(el("b", null, "Home-screen widget"));
+    l.appendChild(el("span", null, !Y || !Y.user ? "Shows today's routine on your iPhone or iPad home screen. Sign in with Google (Settings → Google account) first, so the widget can read your schedule." :
+      !s.widgetKey ? "Shows what's on now, what's next and the rest of your day on your iPhone or iPad home screen, using the free Scriptable app." :
+      W.rules ? "Almost there: Firebase needs one more rule before the widget can read your routine (see below)." :
+      W.err ? "Couldn't update the widget: " + W.err :
+      W.at ? "On. Your widget was last updated " + new Date(W.at).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" }) + ". It updates whenever your schedule changes." : "On. Updating the widget…"));
+    r.appendChild(l);
+    if (Y && Y.user) {
+      var sw = el("button", "switch" + (s.widgetKey ? " on" : "")); sw.setAttribute("aria-label", "Home-screen widget");
+      sw.onclick = function () {
+        if (s.widgetKey) { var old = s.widgetKey; delete s.widgetKey; C.save(); if (Y.widgetOff) Y.widgetOff(old); }
+        else { s.widgetKey = newKey(); C.save(); if (Y.widgetNow) Y.widgetNow(); }
+        C.rerender();
+      };
+      r.appendChild(sw);
+    }
+    tp.appendChild(r);
+    if (!Y || !Y.user || !s.widgetKey) return;
+
+    if (W.rules) {
+      var rb = el("div", "accrules");
+      rb.appendChild(el("b", null, "One-time setup in Firebase"));
+      var ol = el("ol");
+      ["Open console.firebase.google.com and choose your Arabic website project (arabic-website-2674b).", "Go to Firestore Database → Rules. Don't delete anything that's there.", "Paste the block below just above the line that starts with match /detox/, then press Publish.", "Come back here and switch the widget off and on again."]
+        .forEach(function (t) { ol.appendChild(el("li", null, t)); });
+      rb.appendChild(ol);
+      rb.appendChild(el("pre", "rulescode", WRULES));
+      var cr = el("button", "ghost sm", "Copy rules"); cr.onclick = function () { copyText(WRULES, cr, "Copied"); }; rb.appendChild(cr);
+      tp.appendChild(rb);
+    }
+
+    // load the widget script now, so Copy works straight away on iPhone
+    if (WT.text == null && !WT.loading) {
+      WT.loading = true;
+      fetch("hirs-widget.js?v=1", { cache: "no-cache" }).then(function (res) { if (!res.ok) throw 0; return res.text(); })
+        .then(function (t) { WT.text = t; WT.loading = false; C.rerender(); }, function () { WT.loading = false; WT.text = ""; C.rerender(); });
+    }
+    var g = el("div", "accrules");
+    g.appendChild(el("b", null, "Put it on your home screen"));
+    var st = el("ol");
+    ["Install Scriptable from the App Store (free).",
+     "Tap Copy widget script below.",
+     "Open Scriptable, tap + at the top, paste, then tap the title at the top and rename it to حرص. Tap Done.",
+     "Go to your home screen, press and hold an empty spot, tap Edit → Add Widget, search for Scriptable and pick a size (medium or large shows your day as a list). Tap Add Widget.",
+     "Press and hold the new widget → Edit Widget → Script → choose حرص. Set When Interacting to Open URL if you want a tap to open this app."]
+      .forEach(function (t) { st.appendChild(el("li", null, t)); });
+    g.appendChild(st);
+    var row2 = el("div", "row");
+    var cp = el("button", "cta", WT.text ? "Copy widget script" : WT.loading ? "Loading script…" : "Couldn't load the script");
+    cp.disabled = !WT.text;
+    cp.onclick = function () { copyText(widgetScript(WT.text), cp, "Copied: now paste it in Scriptable"); };
+    row2.appendChild(cp);
+    var rot = el("button", "ghost sm", "New private link"), armed = false;
+    rot.title = "Stops any old copy of the widget script from working";
+    rot.onclick = function () {
+      if (!armed) { armed = true; rot.textContent = "Press again: old widgets stop working"; return; }
+      var old = s.widgetKey; s.widgetKey = newKey(); C.save(); if (Y.widgetOff) Y.widgetOff(old); if (Y.widgetNow) Y.widgetNow();
+      V.toast = "New link made. Copy the widget script again and replace the old one in Scriptable."; C.rerender();
+    };
+    row2.appendChild(rot);
+    g.appendChild(row2);
+    g.appendChild(el("p", "meta", "The script contains a private link to your routine (task names and times only). Anyone with the link could see your routine, so don't share the script. Use New private link if you ever do."));
+    tp.appendChild(g);
+  }
+
   // settings panel: reminders, Google Calendar, .ics import/export (shown on the Settings page)
   function settingsPanel(app) {
     var s = S();
@@ -732,6 +814,7 @@
     r3.appendChild(l3);
     var eb = el("button", "ghost"); eb.appendChild(svg("download")); eb.appendChild(document.createTextNode("Export .ics")); eb.onclick = exportICS;
     r3.appendChild(eb); tp.appendChild(r3);
+    widgetRow(tp);
     var imported = s.items.filter(function (x) { return x.source === "ics"; });
     if (imported.length) {
       var r4 = el("div", "setrow");
@@ -1314,6 +1397,20 @@
       openEditor(null, k, nextStart(k));
       V.edit.draft.title = title; V.edit.draft.icon = guessIcon(title) || "list";
     },
-    icon: svg
+    icon: svg,
+    // routine for the next 14 days, in a compact form, for the home-screen widget
+    feed: function () {
+      var k0 = today(), days = {};
+      for (var i = 0; i < 14; i++) {
+        var k = addDays(k0, i);
+        days[k] = itemsOn(k).map(function (it) {
+          var o = { t: it.title || "Untitled", c: it.color || "#9aa0a6", i: it.icon || guessIcon(it.title) || "list" };
+          if (it.allDay || !it.start) o.a = 1; else { o.s = hm(it.start); o.d = it.dur || 0; }
+          if (isDone(it, k)) o.x = 1;
+          return o;
+        });
+      }
+      return { v: 1, from: k0, days: days };
+    }
   };
 })();
