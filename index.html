@@ -1049,6 +1049,24 @@ li.mrow2{gap:12px}
 .srwd u{display:block;width:100%;background:#9fcfb9;text-decoration:none}.srwd u.full{background:#3f9a78}
 .srwd.sel span{font-weight:800;color:var(--ink)}.srwd.sel i{box-shadow:0 0 0 2px var(--accent)}
 .srref a{color:var(--accent)}
+.qabox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin:0 0 14px}
+.qarow{display:flex;align-items:center;gap:10px}.qarow input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:15px;padding:8px 2px;outline:none;color:inherit}
+.qaic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--accent,#e0603f);color:#fff;flex:none}.qaic .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4}
+.qahint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;margin:4px 2px 0;min-height:18px}.qaok{color:#3f9a78;font-weight:700}
+.qasug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.qasug:empty{display:none}
+.qachip{font:inherit;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer}
+.revcov{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 12px}
+.revhd{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.revhd b{font-size:17px}
+.revtoday{background:var(--bg);border-radius:16px;padding:12px 14px;margin-bottom:12px}.revtoday h3{margin:0 0 6px}
+.revrow{display:flex;align-items:center;gap:8px;padding:9px 0;flex-wrap:wrap}.revrow + .revrow{border-top:1px solid var(--line)}
+.revtx{flex:1;min-width:180px;display:flex;flex-direction:column}.revtx small{color:var(--muted);font-size:12px}
+.revrow.done .revtx b{text-decoration:line-through;opacity:.55}.revok{color:#3f9a78;font-weight:800;font-size:13px}
+.revdays{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.revday{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.revday summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.revday summary b{min-width:92px}.revday ul{margin:6px 0 2px 18px;padding:0;font-size:13.5px}
+.revcard{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:left;padding:12px 14px;margin:0 0 14px;border-radius:16px;border:1.5px solid color-mix(in srgb,#d93c3c 40%,transparent);background:color-mix(in srgb,#d93c3c 6%,var(--card));color:inherit;cursor:pointer}
+.revcard.done{border-color:color-mix(in srgb,#3f9a78 45%,transparent);background:color-mix(in srgb,#3f9a78 8%,var(--card))}
+
 
 .fplan{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--bg)}
 .fplanchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
@@ -2248,12 +2266,88 @@ li.mrow2 .label{display:flex;flex-direction:column}
     p.appendChild(ul);
     app.appendChild(p); makeCollapsible("set-side");
   }
+  // ---------- Quick add: type anywhere, a #tag says where it goes ----------
+  var qaLast = null;
+  var QA_TYPES = { todo:"todo", note:"note", notes:"note", advice:"advice", task:"task", lecture:"lecture", lec:"lecture" };
+  var QA_ALIAS = { uni:"university", quran:"quran", qur:"quran", islam:"islamic", isoc:"isoc", gym:"fitness", money:"finance", work:"work" };
+  function qaNorm(t){ return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function qaPages(){ return PAGES.filter(function (p) { return ["home","schedule","todo","islamic","tools","settings","weekgoals"].indexOf(p.id) < 0 && !navOff(p.id); }); }
+  function qaFindPage(tag){
+    var n = qaNorm(tag); if (!n) return null; if (QA_ALIAS[n] && byId[QA_ALIAS[n]]) return byId[QA_ALIAS[n]];
+    var L = qaPages(), ex = L.filter(function (p) { return qaNorm(p.id) === n || qaNorm(p.name) === n; })[0];
+    return ex || L.filter(function (p) { return qaNorm(p.name).indexOf(n) === 0 || qaNorm(p.id).indexOf(n) === 0; })[0] || null;
+  }
+  function qaParse(raw){
+    var type = null, page = null, bad = [];
+    var text = raw.replace(/(^|\s)#([^\s#]+)(?:\s+(note|notes|advice)(?=\s|$))?/gi, function (m, sp, tag, kind) {
+      var k = tag.toLowerCase(); if (QA_TYPES[k]) { type = QA_TYPES[k]; return kind ? sp + kind : sp; }
+      var pg = qaFindPage(tag); if (pg) { page = pg; if (kind) type = QA_TYPES[kind.toLowerCase()]; return sp; }
+      bad.push(tag); return m; }).replace(/\s+/g, " ").trim();
+    if (type === "lecture") page = byId.lectures || page;
+    if (!type) type = page ? "task" : "todo";
+    if ((type === "note" || type === "advice" || type === "task") && !page) page = null;
+    var where = type === "todo" ? "To-do list" : type === "lecture" ? "Lectures (Year " + state.uniYear + ")" : page ? (type === "task" ? "a task in " : type === "note" ? "a note in " : "advice in ") + page.name : null;
+    return { text:text, type:type, page:page, where:where, bad:bad, ok:!!text && (type === "todo" || type === "lecture" || !!page) };
+  }
+  function qaAdd(q){
+    var id = uid(), tk = dkey(new Date()), undo;
+    if (q.type === "todo") { state.todos = state.todos || []; state.todos.push({ id:id, text:q.text, prio:"med", due:"", done:false, created:Date.now() }); undo = function () { state.todos = state.todos.filter(function (x) { return x.id !== id; }); }; }
+    else if (q.type === "task") { state.tasks.push({ id:id, text:q.text, priority:"med", done:false, section:q.page.id }); undo = function () { state.tasks = state.tasks.filter(function (x) { return x.id !== id; }); }; }
+    else if (q.type === "lecture") { var k = trkKey("lectures"), L = state.trk[k] = state.trk[k] || []; L.unshift({ id:id, title:q.text, date:tk, status:"none", notes:"", added:Date.now() }); undo = function () { state.trk[k] = state.trk[k].filter(function (x) { return x.id !== id; }); }; }
+    else { var N = state.notes[q.page.id] = state.notes[q.page.id] || { advice:[], notes:[] }, kk = q.type === "advice" ? "advice" : "notes"; N[kk] = N[kk] || [];
+      N[kk].unshift({ id:id, text:q.text, from:"", date:tk, pinned:false }); undo = function () { N[kk] = N[kk].filter(function (x) { return x.id !== id; }); }; }
+    qaLast = { msg:"Added to " + q.where, to:q.type === "todo" ? "todo" : q.type === "lecture" ? "lectures" : q.page.id + (q.type === "task" ? "" : "#n-" + q.page.id), undo:undo, at:Date.now() };
+    save();
+  }
+  function quickAddCard(){
+    var p = el("div", "qabox"); p.id = "quickadd";
+    var r = el("div", "qarow");
+    var ic = el("span", "qaic"); ic.appendChild(icon("plus")); r.appendChild(ic);
+    var inp = el("input"); inp.type = "text"; inp.maxLength = 500; inp.setAttribute("aria-label", "Quick add");
+    inp.placeholder = "Quick add… e.g. Buy lab coat  ·  Ask about ribā #fiqh note";
+    r.appendChild(inp);
+    var go2 = el("button", "cta sm", "Add"); r.appendChild(go2);
+    p.appendChild(r);
+    var hint = el("div", "qahint"), sug = el("div", "qasug"); p.appendChild(hint); p.appendChild(sug);
+    var paint = function () {
+      hint.innerHTML = ""; sug.innerHTML = "";
+      var v = inp.value;
+      if (!v.trim()) {
+        if (qaLast && Date.now() - qaLast.at < 15000) {
+          hint.appendChild(el("span", "qaok", "✓ " + qaLast.msg));
+          var o = el("button", "linkbtn", "Open"); o.onclick = function () { rtGo(qaLast.to); }; hint.appendChild(o);
+          var u = el("button", "linkbtn", "Undo"); u.onclick = function () { qaLast.undo(); qaLast = null; save(); stayRender("quickadd"); }; hint.appendChild(u);
+        } else hint.appendChild(el("span", "meta", "No tag → your to-do list. Add #fiqh, #uni, #quran… for a task there, plus #note or #advice for a note, or #lecture for a new lecture."));
+        return; }
+      var q = qaParse(v);
+      if (q.ok) hint.appendChild(el("span", "meta", "→ Adds " + (q.type === "todo" ? "to your " : q.type === "lecture" ? "a lecture to " : "") + q.where + (q.bad.length ? " (#" + q.bad.join(" #") + " isn't a section, kept in the text)" : "")));
+      else if (!q.text) hint.appendChild(el("span", "meta", "Type what you want to add, then a tag."));
+      else hint.appendChild(el("span", "meta", "Which section? Add a tag like #fiqh or #uni."));
+      // suggestions for the tag being typed
+      var m = /#([^\s#]*)$/.exec(v);
+      if (m) {
+        var n = qaNorm(m[1]), opts = [];
+        ["note","advice","lecture","todo"].forEach(function (t) { if (t.indexOf(n) === 0) opts.push({ tag:t, label:"#" + t }); });
+        qaPages().forEach(function (pg) { if (!n || qaNorm(pg.name).indexOf(n) >= 0 || qaNorm(pg.id).indexOf(n) === 0) opts.push({ tag:pg.id, label:pg.name }); });
+        opts.slice(0, 8).forEach(function (o) { var b = el("button", "qachip", o.label);
+          b.onmousedown = function (e) { e.preventDefault(); };
+          b.onclick = function () { inp.value = v.replace(/#([^\s#]*)$/, "#" + o.tag + " "); inp.focus(); paint(); }; sug.appendChild(b); });
+      }
+    };
+    var add = function () { var q = qaParse(inp.value); if (!q.ok) { inp.focus(); paint(); return; } qaAdd(q); inp.value = ""; stayRender("quickadd"); var i2 = document.querySelector("#quickadd input"); if (i2) i2.focus(); };
+    inp.oninput = paint; inp.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); add(); } };
+    go2.onclick = add;
+    paint();
+    return p;
+  }
   function renderHome(){
     seededCard();
     var toprow = el("div", "toprow"); toprow.appendChild(ayahCard()); toprow.appendChild(mementoEl("card")); app.appendChild(toprow);
     var cds = countdownStrip(); if (cds) app.appendChild(cds);
     var rb = rtBannerEl(); if (rb) app.appendChild(rb);
     rightNowCard();
+    app.appendChild(quickAddCard());
+    var rvc = revTodayCard(); if (rvc) app.appendChild(rvc);
     routinePanel();
     var t = oneThing();
     var c = el("div", "onecard grain");
@@ -2333,7 +2427,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     if (sec === "arabic") renderArabicGoals();
     if (sec === "university" || p0.parent === "university") app.appendChild(yearTabs());
     if (NAV_GROUPS[sec]) { app.appendChild(groupTabs(sec, NAV_GROUPS[sec])); renderGroupHome(sec, NAV_GROUPS[sec]); }
-    if (sec === "university") { renderCountdowns("uni@y" + state.uniYear);
+    if (sec === "university") { renderCountdowns("uni@y" + state.uniYear); renderRevPlan(state.uniYear);
       var ug = state.sciGoals["uni@y" + state.uniYear] = state.sciGoals["uni@y" + state.uniYear] || {};
       app.appendChild(writtenGoals("g-uni" + state.uniYear, "Goals · Year " + state.uniYear, ug, { week:"e.g. Revise the cardiovascular lectures", month:"e.g. Make notes for every Body Systems topic", year:"e.g. Pass all Year " + state.uniYear + " assessments" }));
       makeCollapsible("g-uni" + state.uniYear); }
@@ -5216,6 +5310,114 @@ li.mrow2 .label{display:flex;flex-direction:column}
     });
     p.appendChild(g);
     app.appendChild(p); makeCollapsible(p.id);
+  }
+  // ---------- University: revision plan built from your exam dates ----------
+  var REV_W = { none:3, started:2, cards:1 };
+  function examYear(c){ var m = /@y(\d+)/.exec(c.scope || ""); return m ? +m[1] : 1; }
+  function upcomingExams(y){ return upcomingCountdowns().filter(function (c) { return c.kind === "exam" && /^uni@y/.test(c.scope || "") && (y == null || examYear(c) === y) && daysUntil(c.date) > 0; }); }
+  function revItems(c){
+    var y = examYear(c), ms = modsFor(y), order = {}, cov = c.mods && c.mods.length ? c.mods : null, out = [];
+    ms.forEach(function (m, i) { order[m.id] = i; });
+    ["lectures","tutorials","seminars"].forEach(function (sx) {
+      ((state.trk || {})[y === 1 ? sx : sx + "@y" + y] || []).forEach(function (x) {
+        if (x.status === "teach" || (x.date && x.date >= c.date)) return;
+        var mid = x.topic ? x.topic.split(":")[0] : null;
+        if (cov ? !(mid && cov.indexOf(mid) >= 0) : false) return;
+        if (mid && order[mid] == null) return;
+        out.push({ x:x, sec:sx, o:mid ? order[mid] * 1000 + (+x.topic.split(":")[1] || 0) : 99999 });
+      }); });
+    out.sort(function (a, b) { return a.o - b.o || (a.x.date || "").localeCompare(b.x.date || ""); });
+    return out;
+  }
+  function revPlan(c){
+    var now = new Date(), tk = dkey(now), nD = daysUntil(c.date), all = revItems(c);
+    if (nD <= 0) return null;
+    var T = state.revToday = state.revToday || {};
+    if (T.date !== tk || T.exam !== c.id) {   // decide today's share once a day; tomorrow it re-spreads whatever is left
+      T.date = tk; T.exam = c.id; T.ids = [];
+      var spare = nD >= 10 ? 2 : nD >= 4 ? 1 : 0, sDays = Math.max(1, nD - spare);
+      revSpread(all, sDays).forEach(function (di, i) { if (di === 0) T.ids.push(all[i].x.id); });
+      save();
+    }
+    var find = function (id) { var r0 = null; ["lectures","tutorials","seminars"].forEach(function (sx) { var y = examYear(c); ((state.trk || {})[y === 1 ? sx : sx + "@y" + y] || []).forEach(function (x) { if (x.id === id) r0 = { x:x, sec:sx }; }); }); return r0; };
+    var today = T.ids.map(find).filter(Boolean);
+    var rest = all.filter(function (r) { return T.ids.indexOf(r.x.id) < 0; });
+    var days = [], left = nD - 1, spare2 = nD >= 10 ? 2 : nD >= 4 ? 1 : 0, sD = Math.max(0, left - spare2);
+    for (var d = 1; d < nD; d++) { var dt = new Date(now); dt.setDate(dt.getDate() + d); days.push({ d:dt, items:[], review:d > sD }); }
+    var dIdx = revSpread(rest, Math.max(1, sD));
+    rest.forEach(function (r, i) { if (days[dIdx[i]]) days[dIdx[i]].items.push(r); });
+    return { exam:c, days:nD, today:today, later:days, total:all.length + today.filter(function (r) { return r.x.status === "teach"; }).length };
+  }
+  // spread items over n days by their weight, keeping order (so topics stay together)
+  function revSpread(items, n){
+    var tw = items.reduce(function (a, r) { return a + (REV_W[r.x.status] || 3); }, 0), cum = 0;
+    return items.map(function (r) { var w = REV_W[r.x.status] || 3, d = Math.min(n - 1, Math.floor(cum / (tw || 1) * n)); cum += w; return d; });
+  }
+  var revExam = null;
+  function renderRevPlan(y){
+    var ex = upcomingExams(y); if (!ex.length) return;
+    var c = ex.filter(function (e) { return e.id === revExam; })[0] || ex[0];
+    var p = el("div", "panel"); p.id = "rev-plan";
+    p.appendChild(el("h2", null, "Revision plan"));
+    if (ex.length > 1) { var tb = el("div", "subtabs revtabs"); ex.slice(0, 6).forEach(function (e) { var b = el("button", e.id === c.id ? "on" : null, e.title + " · " + daysUntil(e.date) + "d"); b.onclick = function () { revExam = e.id; stayRender("rev-plan"); }; tb.appendChild(b); }); p.appendChild(tb); }
+    var ms = modsFor(y), cov = c.mods && c.mods.length ? c.mods : null;
+    var cr = el("div", "revcov"); cr.appendChild(el("span", "meta", "This exam covers:"));
+    ms.forEach(function (m) { var on = cov ? cov.indexOf(m.id) >= 0 : true, b = el("button", "fpchip" + (on ? " on" : ""), m.short || m.name); if (on) b.style.background = m.color, b.style.borderColor = m.color;
+      b.onclick = function () { var cur = (c.mods && c.mods.length ? c.mods : ms.map(function (z) { return z.id; })).slice(), i = cur.indexOf(m.id);
+        if (i >= 0) cur.splice(i, 1); else cur.push(m.id); c.mods = cur.length === ms.length ? undefined : cur; if (state.revToday) state.revToday.date = null; save(); stayRender("rev-plan"); };
+      cr.appendChild(b); });
+    p.appendChild(cr);
+    var P = revPlan(c);
+    if (!P) { app.appendChild(p); return; }
+    var leftN = P.today.filter(function (r) { return r.x.status !== "teach"; }).length + P.later.reduce(function (a, d) { return a + d.items.length; }, 0);
+    var hd = el("div", "revhd");
+    hd.appendChild(el("b", null, P.days + (P.days === 1 ? " day" : " days") + " until " + c.title));
+    hd.appendChild(el("span", "meta", leftN ? leftN + " lectures & tutorials still to get to “can teach”" : "Everything is at “can teach”, alḥamdulillāh. Use the time for past papers."));
+    p.appendChild(hd);
+    var stName = function (s) { return { none:"Not started", started:"Started", cards:"Flashcards done", teach:"Can teach" }[s || "none"]; };
+    var tc = el("div", "revtoday"); tc.appendChild(el("h3", null, "Today"));
+    if (!P.today.length) tc.appendChild(el("p", "meta", "Nothing set for today. Review your flashcards or do a past paper."));
+    P.today.forEach(function (r) {
+      var x = r.x, t1 = topicInfo(x.topic), row = el("div", "revrow" + (x.status === "teach" ? " done" : ""));
+      var tx = el("div", "revtx"); tx.appendChild(el("b", null, x.title));
+      tx.appendChild(el("small", null, (t1 ? t1.name : "Not sorted") + " · " + stName(x.status) + (r.sec !== "lectures" ? " · " + r.sec.slice(0, -1) : "")));
+      row.appendChild(tx);
+      var set = function (v) { x.status = v; if (v === "cards" || v === "teach") { if (!x.doneAt) x.doneAt = dkey(new Date()); } save(); stayRender("rev-plan"); };
+      if (x.status !== "teach") {
+        if (x.status !== "cards") { var b1 = el("button", "ghost sm", "Flashcards done"); b1.onclick = function () { set("cards"); }; row.appendChild(b1); }
+        var b2 = el("button", "cta sm", "Can teach"); b2.onclick = function () { set("teach"); }; row.appendChild(b2);
+      } else { var u = el("button", "linkbtn", "Undo"); u.onclick = function () { x.status = "cards"; save(); stayRender("rev-plan"); }; row.appendChild(el("span", "revok", "✓ Can teach")); row.appendChild(u); }
+      tc.appendChild(row); });
+    p.appendChild(tc);
+    var nxt = P.later.filter(function (d) { return d.items.length || d.review; });
+    if (nxt.length) {
+      var ul = el("div", "revdays");
+      nxt.forEach(function (d, i) {
+        var row = el("details", "revday"); if (i === 0) row.open = true;
+        var sm = el("summary"); sm.appendChild(el("b", null, i === 0 && daysUntil(dkey(d.d)) === 1 ? "Tomorrow" : d.d.toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" })));
+        var tops = []; d.items.forEach(function (r) { var t = topicInfo(r.x.topic); var n = t ? t.name : "Not sorted"; if (tops.indexOf(n) < 0) tops.push(n); });
+        sm.appendChild(el("span", "meta", d.items.length ? d.items.length + " · " + tops.slice(0, 3).join(", ") + (tops.length > 3 ? "…" : "") : "Final review: flashcards on everything, past papers"));
+        row.appendChild(sm);
+        if (d.items.length) { var li = el("ul"); d.items.forEach(function (r) { li.appendChild(el("li", null, r.x.title)); }); row.appendChild(li); }
+        ul.appendChild(row); });
+      p.appendChild(ul);
+    }
+    p.appendChild(el("p", "meta", "Built from your lecture list: anything not yet at “can teach”, dated before the exam. Not-started lectures get more time than ones you've made flashcards for. Today's list stays fixed for the day; if you fall behind, tomorrow's plan spreads what's left over the days remaining."));
+    app.appendChild(p); makeCollapsible("rev-plan");
+  }
+  function revTodayCard(){
+    var ex = upcomingExams(null).filter(function (c) { return daysUntil(c.date) <= 60; }); if (!ex.length) return null;
+    var c = ex[0], P = revPlan(c); if (!P) return null;
+    var left = P.today.filter(function (r) { return r.x.status !== "teach"; });
+    if (!P.today.length) return null;
+    var b = el("button", "revcard" + (left.length ? "" : " done"));
+    var ic = el("span", "rtic"); ic.appendChild(icon(left.length ? "target" : "check")); b.appendChild(ic);
+    var tx = el("span", "rttx");
+    tx.appendChild(el("span", "rtgt", left.length ? "Revise today: " + left.length + (left.length === 1 ? " lecture" : " lectures") : "Today's revision is done"));
+    tx.appendChild(el("small", "rtsub", c.title + " in " + daysUntil(c.date) + (daysUntil(c.date) === 1 ? " day" : " days")));
+    b.appendChild(tx); b.appendChild(el("span", "rtarrow", "›"));
+    b.onclick = function () { state.uniYear = examYear(c); revExam = c.id; rtGo("university#rev-plan"); };
+    return b;
   }
   function countdownStrip(){
     var up = upcomingCountdowns().slice(0, 4); if (!up.length) return null;
