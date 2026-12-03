@@ -1035,6 +1035,21 @@ li.mrow2{gap:12px}
 .fday.fast small,.fday.qada small{color:rgba(255,255,255,.8)}
 .fday.today{box-shadow:0 0 0 2px var(--accent)}
 .fday.plan{border:2px dotted #3f9a78}
+.srnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}.srnav b{min-width:120px;text-align:center}
+.srtot{margin-left:auto;font-weight:800;font-size:13px;padding:5px 11px;border-radius:999px;background:var(--bg);color:var(--muted)}.srtot.full{background:#3f9a78;color:#fff}
+.srgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.srbtn{font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:inherit;cursor:pointer;text-align:left}
+.srbtn .srn{font-size:12.5px;font-weight:700;color:var(--muted)}.srbtn b{font-size:20px}
+.srbtn.on{background:#3f9a78;border-color:#3f9a78;color:#fff}.srbtn.on .srn{color:rgba(255,255,255,.85)}
+.srbtn.part{border-color:#3f9a78;background:color-mix(in srgb,#3f9a78 14%,var(--card))}
+.srextra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 4px}
+.srweek{display:flex;gap:10px;margin:12px 0 4px}
+.srwd{font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;color:var(--muted);font-size:11px}
+.srwd i{display:flex;align-items:flex-end;width:22px;height:54px;border-radius:7px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
+.srwd u{display:block;width:100%;background:#9fcfb9;text-decoration:none}.srwd u.full{background:#3f9a78}
+.srwd.sel span{font-weight:800;color:var(--ink)}.srwd.sel i{box-shadow:0 0 0 2px var(--accent)}
+.srref a{color:var(--accent)}
+
 .fplan{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--bg)}
 .fplanchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .fpchip{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
@@ -1736,7 +1751,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   var RT_TO = [
     ["adhkar:morning","Morning adhkar"],["adhkar:evening","Evening adhkar"],["adhkar:sleep","Adhkar before sleep"],["adhkar:salah","Adhkar after ṣalāh"],
     ["quran","Qur'an"],["quran#q-rev","Qur'an revision"],["quran#q-mem","Qur'an memorisation"],["quran#q-goals","Qur'an goals"],
-    ["tools#tl-muh","Weekly muḥāsabah"],["tools#tl-sleep","Sleep log"],["tools#tl-screen","Phone detox"],["tools#tl-fast","Fasting"],["tools","Focus timer"],
+    ["tools#tl-muh","Weekly muḥāsabah"],["tools#tl-sleep","Sleep log"],["tools#tl-screen","Phone detox"],["tools#tl-fast","Fasting"],["tools#tl-sunnah","Sunnah prayers"],["tools","Focus timer"],
     ["goals:week","This week's goals (every section)"],["goals:month","This month's goals (every section)"],["goals:year","This year's goals (every section)"],["weekgoals","Goals page"],["tools#tl-focus","Focus stats"],["naseeha:add","Add a khuṭbah"],["schedule","Schedule"],["todo","To-do"],["university#UNIGOALS","University goals"],["lectures","Lectures"],["hadith","Hadith"],["arabic","Arabic"],
     ["naseeha","Naṣīḥah & Khuṭbahs"],["fitness","Fitness"],["finance","Finance"],["tutoring","Tutoring"],["ambitions","Life ambitions"]
   ];
@@ -3155,6 +3170,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     renderSleep();
     renderScreen();
     renderFasting();
+    renderSunnahPrayers();
     renderMuhasabah();
 
     paintTimer();
@@ -4463,6 +4479,67 @@ li.mrow2 .label{display:flex;flex-direction:column}
     app.appendChild(p); makeCollapsible("tl-screen");
   }
 
+  // ---------- Tools: Sunnah prayers ----------
+  // the 12 regular Sunnah (rawātib), as in Tirmidhi 415, plus optional night/forenoon prayers
+  var SR = [["fajr","Before Fajr",2],["dhb","Before Dhuhr",4],["dha","After Dhuhr",2],["mag","After Maghrib",2],["isha","After ʿIshāʾ",2]];
+  var SX = [["witr","Witr"],["duha","Ḍuḥā"],["qiyam","Qiyām al-layl"]];
+  var srDay = null;
+  function srCount(e){ var n = 0; if (!e) return 0; SR.forEach(function (r) { n += Math.min(r[2], e[r[0]] || 0); }); return n; }
+  function renderSunnahPrayers(){
+    var S0 = state.sunnahP = state.sunnahP || {}, now = new Date(), tk = dkey(now);
+    if (!srDay || srDay > tk) srDay = tk;
+    var p = el("div", "panel"); p.id = "tl-sunnah";
+    p.appendChild(el("h2", null, "Sunnah prayers"));
+    var dd = new Date(srDay + "T12:00"), e = S0[srDay] || {};
+    var nav = el("div", "srnav");
+    var pv = el("button", "ghost sm", "‹"); pv.setAttribute("aria-label", "Previous day");
+    pv.onclick = function () { var d = new Date(srDay + "T12:00"); d.setDate(d.getDate() - 1); srDay = dkey(d); stayRender("tl-sunnah"); };
+    var nx = el("button", "ghost sm", "›"); nx.setAttribute("aria-label", "Next day"); nx.disabled = srDay >= tk;
+    nx.onclick = function () { var d = new Date(srDay + "T12:00"); d.setDate(d.getDate() + 1); srDay = dkey(d); stayRender("tl-sunnah"); };
+    nav.appendChild(pv);
+    nav.appendChild(el("b", null, srDay === tk ? "Today" : dd.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" })));
+    nav.appendChild(nx);
+    var cnt = srCount(e);
+    var ring = el("span", "srtot" + (cnt >= 12 ? " full" : ""), cnt + " / 12 rakʿahs"); nav.appendChild(ring);
+    p.appendChild(nav);
+    var set = function (k, v) { var x = S0[srDay] = S0[srDay] || {}; if (v) x[k] = v; else delete x[k]; if (!Object.keys(x).length) delete S0[srDay]; save(); stayRender("tl-sunnah"); };
+    var g = el("div", "srgrid");
+    SR.forEach(function (r) {
+      var v = Math.min(r[2], e[r[0]] || 0), b = el("button", "srbtn" + (v >= r[2] ? " on" : v ? " part" : ""));
+      b.appendChild(el("span", "srn", r[1])); b.appendChild(el("b", null, v >= r[2] ? "✓ " + r[2] : v ? v + " of " + r[2] : String(r[2])));
+      b.title = r[2] === 4 ? "Tap: 4 prayed · tap again: only 2 · again: clear" : "Tap to mark prayed";
+      b.onclick = function () { if (r[2] === 4) set(r[0], v === 0 ? 4 : v === 4 ? 2 : 0); else set(r[0], v ? 0 : r[2]); };
+      g.appendChild(b); });
+    p.appendChild(g);
+    var xr = el("div", "srextra"); xr.appendChild(el("span", "meta", "Also:"));
+    SX.forEach(function (x) { var on = !!e[x[0]], b = el("button", "fpchip" + (on ? " on" : ""), x[1]); b.onclick = function () { set(x[0], on ? 0 : 1); }; xr.appendChild(b); });
+    p.appendChild(xr);
+    // stats
+    var full = 0, best = 0, run = 0, streak = 0, wk = 0, wkFull = 0, ws = dkey(weekStart(now));
+    // streak: consecutive full days ending today (or yesterday if today isn't full yet)
+    streak = 0; for (var j = 0; j < 400; j++) { var dj = new Date(now); dj.setDate(dj.getDate() - j); var cj = srCount(S0[dkey(dj)]);
+      if (cj >= 12) streak++; else if (j === 0) continue; else break; }
+    lastK = null; Object.keys(S0).sort().forEach(function (k) { var c = srCount(S0[k]); if (c >= 12) { run = (run && prevK(k) === lastK) ? run + 1 : 1; best = Math.max(best, run); lastK = k; } if (k >= ws) { wk += c; if (c >= 12) wkFull++; } });
+    var st = el("div", "fstat3");
+    [["Streak", streak + (streak === 1 ? " day" : " days"), "all 12 every day · best " + best],
+     ["This week", wk + " rakʿahs", wkFull + " of 7 days with all 12"],
+     ["Last 7 days", (function () { var t = 0; for (var q = 0; q < 7; q++) { var dq = new Date(now); dq.setDate(dq.getDate() - q); t += srCount(S0[dkey(dq)]); } return Math.round(t / 7 * 10) / 10 + " a day"; })(), "out of 12"]]
+      .forEach(function (x) { var c = el("div", "fs3"); c.appendChild(el("span", null, x[0])); c.appendChild(el("b", null, x[1])); c.appendChild(el("small", null, x[2])); st.appendChild(c); });
+    p.appendChild(st);
+    var wkr = el("div", "srweek");
+    for (var w = 6; w >= 0; w--) { var dw = new Date(now); dw.setDate(dw.getDate() - w); var kw = dkey(dw), cw = srCount(S0[kw]);
+      var col = el("button", "srwd" + (kw === srDay ? " sel" : "")); var bar = el("i"); var fill = el("u"); fill.style.height = (cw / 12 * 100) + "%"; if (cw >= 12) fill.className = "full"; bar.appendChild(fill);
+      col.appendChild(bar); col.appendChild(el("span", null, dw.toLocaleDateString(undefined, { weekday:"narrow" }))); col.title = dw.toDateString() + ": " + cw + " of 12";
+      (function (k2) { col.onclick = function () { srDay = k2; stayRender("tl-sunnah"); }; })(kw); wkr.appendChild(col); }
+    p.appendChild(wkr);
+    var ref = el("p", "meta srref");
+    ref.innerHTML = 'Whoever prays twelve rakʿahs a day and night, a house is built for him in Paradise: four before Dhuhr, two after it, two after Maghrib, two after ʿIshāʾ and two before Fajr. <a href="https://sunnah.com/tirmidhi:415" target="_blank" rel="noopener">Tirmidhī 415</a> · the virtue (without the breakdown) is in <a href="https://sunnah.com/muslim:728a" target="_blank" rel="noopener">Ṣaḥīḥ Muslim 728</a>.';
+    p.appendChild(ref);
+    app.appendChild(p); makeCollapsible("tl-sunnah");
+  }
+  var lastK = null;
+  function prevK(k){ var d = new Date(k + "T12:00"); d.setDate(d.getDate() - 1); return dkey(d); }
+
   // ---------- Tools: fasting ----------
   state.fast = state.fast || {}; state.fast.log = state.fast.log || {}; state.fast.owed = state.fast.owed || 0;
   var fastMonth = null;
@@ -4586,6 +4663,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var pg = function (x) { x = Math.max(0, x); return fmtP(x) + (x === 1 ? " page" : " pages"); };
     return [["Weekly goals", gT ? gD + " of " + gT + " done" : "none set"], ["Qur’an memorised", pg(mp)], ["Qur’an revised", pg(rp)], ["Focus", fb + " blocks · " + mfmt(fm)], ["Tasks done", String(td)], ["Sleep average", sl.length ? hm(sl.reduce(function (x, y) { return x + y; }, 0) / sl.length) : "not logged"],
       ["Phone average", sc.length ? mfmt(sc.reduce(function (x, y) { return x + y; }, 0) / sc.length) + " a day" : "not logged"],
+      ["Sunnah prayers", (function () { var t = 0, f = 0; Object.keys(state.sunnahP || {}).forEach(function (k) { if (inW(k)) { var c = srCount(state.sunnahP[k]); t += c; if (c >= 12) f++; } }); return t ? t + " rakʿahs · " + f + " full days" : "not logged"; })()],
       ["Pickups average", (function () { var v = Object.keys((state.screen || {}).log || {}).filter(function (k) { return inW(k) && state.screen.log[k].pk != null; }).map(function (k) { return state.screen.log[k].pk; }); return v.length ? Math.round(v.reduce(function (x, y) { return x + y; }, 0) / v.length) + " a day" : "not logged"; })()],
       ["Morning & evening adhkār", ad + " of 7 days"], ["Qur’an read", qr + (qr === 1 ? " page" : " pages")], ["Fasts", String(fa)], ["Workouts", wo.length + " · " + mfmt(wo.reduce(function (x, w) { return x + (w.min || 0); }, 0))]];
   }
