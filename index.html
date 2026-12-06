@@ -5329,7 +5329,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     out.sort(function (a, b) { return a.o - b.o || (a.x.date || "").localeCompare(b.x.date || ""); });
     return out;
   }
-  function revPlan(c){
+  function examRevPlan(c){
     var now = new Date(), tk = dkey(now), nD = daysUntil(c.date), all = revItems(c);
     if (nD <= 0) return null;
     var T = state.revToday = state.revToday || {};
@@ -5367,7 +5367,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
         if (i >= 0) cur.splice(i, 1); else cur.push(m.id); c.mods = cur.length === ms.length ? undefined : cur; if (state.revToday) state.revToday.date = null; save(); stayRender("rev-plan"); };
       cr.appendChild(b); });
     p.appendChild(cr);
-    var P = revPlan(c);
+    var P = examRevPlan(c);
     if (!P) { app.appendChild(p); return; }
     var leftN = P.today.filter(function (r) { return r.x.status !== "teach"; }).length + P.later.reduce(function (a, d) { return a + d.items.length; }, 0);
     var hd = el("div", "revhd");
@@ -5407,7 +5407,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   }
   function revTodayCard(){
     var ex = upcomingExams(null).filter(function (c) { return daysUntil(c.date) <= 60; }); if (!ex.length) return null;
-    var c = ex[0], P = revPlan(c); if (!P) return null;
+    var c = ex[0], P = examRevPlan(c); if (!P) return null;
     var left = P.today.filter(function (r) { return r.x.status !== "teach"; });
     if (!P.today.length) return null;
     var b = el("button", "revcard" + (left.length ? "" : " done"));
