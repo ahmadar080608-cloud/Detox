@@ -1768,7 +1768,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   var RT_DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var RT_TO = [
     ["adhkar:morning","Morning adhkar"],["adhkar:evening","Evening adhkar"],["adhkar:sleep","Adhkar before sleep"],["adhkar:salah","Adhkar after ṣalāh"],
-    ["quran","Qur'an"],["quran#q-rev","Qur'an revision"],["quran#q-mem","Qur'an memorisation"],["quran#q-goals","Qur'an goals"],
+    ["quran","Qur'an"],["quran#q-rev","Qur'an revision"],["quran#q-mem","Qur'an memorisation"],["quran#q-read","Qur'an reading"],["quran#q-goals","Qur'an goals"],
     ["tools#tl-muh","Weekly muḥāsabah"],["tools#tl-sleep","Sleep log"],["tools#tl-screen","Phone detox"],["tools#tl-fast","Fasting"],["tools#tl-sunnah","Sunnah prayers"],["tools","Focus timer"],
     ["goals:week","This week's goals (every section)"],["goals:month","This month's goals (every section)"],["goals:year","This year's goals (every section)"],["weekgoals","Goals page"],["tools#tl-focus","Focus stats"],["naseeha:add","Add a khuṭbah"],["schedule","Schedule"],["todo","To-do"],["university#UNIGOALS","University goals"],["lectures","Lectures"],["hadith","Hadith"],["arabic","Arabic"],
     ["naseeha","Naṣīḥah & Khuṭbahs"],["fitness","Fitness"],["finance","Finance"],["tutoring","Tutoring"],["ambitions","Life ambitions"]
@@ -1837,6 +1837,19 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var at = -1; L.forEach(function (x, i) { if (at < 0 && x.to === "adhkar:sleep") at = i; });
     if (at >= 0) L.splice(at, 0, it); else L.push(it); save();
   }
+  function rtMigrate6(L){   // Dec 2026: Qur'an reading each morning, phone detox log each evening
+    if (state.routineV6) return; state.routineV6 = 1;
+    var idx = function (to, when) { var at = -1; L.forEach(function (x, i) { if (at < 0 && x.to === to && (!when || x.when === when)) at = i; }); return at; };
+    if (!L.some(function (x) { return x.to === "quran#q-read"; })) {
+      var it = { id:uid(), text:"Qur'an reading", when:"morning", days:[], to:"quran#q-read" }, a = idx("adhkar:morning");
+      if (a >= 0) L.splice(a + 1, 0, it); else L.unshift(it);
+    }
+    if (!L.some(function (x) { return x.to === "tools#tl-screen" && x.when === "evening"; })) {
+      var it2 = { id:uid(), text:"Log screen time & pickups", when:"evening", days:[], to:"tools#tl-screen" }, b = idx("adhkar:sleep");
+      if (b >= 0) L.splice(b, 0, it2); else L.push(it2);
+    }
+    save();
+  }
   function rtToSelect(val, onch){
     var sel = el("select", "tutsel"); sel.setAttribute("aria-label", "Opens");
     var o0 = el("option", null, "Opens: nothing (just a tick)"); o0.value = ""; sel.appendChild(o0);
@@ -1888,7 +1901,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     box.appendChild(el("p", "meta", "Remind at: you get a notification at that time while the app is open (in a tab, or in the background on your laptop). If the app is closed, the reminder shows at the top of Overview when you next open it, for up to 90 minutes after."));
   }
   function routinePanel(){
-    rtMigrate(routineItems()); rtMigrate3(routineItems()); rtMigrate5(routineItems());
+    rtMigrate(routineItems()); rtMigrate3(routineItems()); rtMigrate5(routineItems()); rtMigrate6(routineItems());
     var L = routineItems(), now = new Date(), tk = dkey(now), dow = now.getDay();
     state.routineDone = state.routineDone || {};
     Object.keys(state.routineDone).forEach(function (k) { if (k < dkey(new Date(now.getTime() - 14 * 864e5))) delete state.routineDone[k]; });
