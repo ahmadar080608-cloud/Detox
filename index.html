@@ -4657,6 +4657,9 @@ li.mrow2 .label{display:flex;flex-direction:column}
   function fastPlanned(d){
     var P = state.fast.plan || {}, tg = fastTag(d);
     if (tg && (tg.k === "eid" || tg.k === "ramadan")) return false;
+    var dk0 = dkey(d);
+    if (state.fast.planDays && state.fast.planDays[dk0]) return true;     // a day you picked yourself
+    if (state.fast.unplan && state.fast.unplan[dk0]) return false;        // a plan day you took off
     if (P.dawud) { var a = new Date((state.fast.dawudStart || dkey(new Date())) + "T12:00"), b = new Date(dkey(d) + "T12:00"); return Math.round((b - a) / 864e5) % 2 === 0; }
     if (P.monthu && (d.getDay() === 1 || d.getDay() === 4)) return true;
     var h = hijri(d); if (P.white && h && h.d >= 13 && h.d <= 15) return true;
@@ -4664,7 +4667,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   }
   function renderFasting(){
     var F = state.fast, L = F.log, now = new Date(), tk = dkey(now);
-    F.plan = F.plan || {};
+    F.plan = F.plan || {}; F.planDays = F.planDays || {}; F.unplan = F.unplan || {};
     if (!fastMonth) fastMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     var p = el("div", "panel"); p.id = "tl-fast";
     p.appendChild(el("h2", null, "Fasting"));
@@ -4682,12 +4685,12 @@ li.mrow2 .label{display:flex;flex-direction:column}
       b.onclick = function () { if (on) delete F.plan[o[0]]; else { if (o[0] === "dawud") { F.plan = { dawud:1 }; F.dawudStart = tk; } else { delete F.plan.dawud; F.plan[o[0]] = 1; } } save(); stayRender("tl-fast"); };
       pc.appendChild(b); });
     pb.appendChild(pc);
-    var anyP = Object.keys(F.plan).length;
+    var anyP = Object.keys(F.plan).length || Object.keys(F.planDays).some(function (k) { return k >= tk; });
     if (anyP) {
       var mY = now.getFullYear(), mM = now.getMonth(), dimN = new Date(mY, mM + 1, 0).getDate(), plN = 0, plDone = 0, fM = 0;
       for (var pdn = 1; pdn <= dimN; pdn++) { var pd = new Date(mY, mM, pdn), pk = dkey(pd); if (L[pk]) fM++; if (fastPlanned(pd)) { plN++; if (L[pk]) plDone++; } }
       var txt;
-      if (!plN && F.plan.month1) txt = fM >= 1 ? "This month's fast is done, alḥamdulillāh." : "No fast yet this month: pick any day.";
+      if (!plN && F.plan.month1) txt = fM >= 1 ? "This month's fast is done, alḥamdulillāh." : "No fast planned yet this month: tap a day on the calendar below to plan it.";
       else txt = "This month: " + plDone + " of " + plN + " planned fasts done" + (F.plan.month1 && !plN ? "" : "") + ".";
       pb.appendChild(el("p", "meta", txt + (F.plan.dawud ? " Fast one day, eat the next, counted from the day you switched this on." : "") + " Planned days have a dotted outline on the calendar."));
     } else pb.appendChild(el("p", "meta", "Pick what you're aiming for and the days will be marked on the calendar below."));
@@ -4695,12 +4698,13 @@ li.mrow2 .label{display:flex;flex-direction:column}
     // stats
     var y = String(now.getFullYear()), mk = tk.slice(0, 7), cm = 0, cy = 0, cq = 0;
     Object.keys(L).forEach(function (k) { if (k.slice(0, 7) === mk) cm++; if (k.slice(0, 4) === y) { cy++; if (L[k] === "qada") cq++; } });
+    var ownPlan = Object.keys(F.plan).some(function (x) { return x !== "month1"; }) || Object.keys(F.planDays).some(function (x) { return x > tk; });
     var nx = []; for (var i = 1; i <= 21 && nx.length < 3; i++) { var d = new Date(now); d.setDate(d.getDate() + i); var tg = fastTag(d);
-      if (Object.keys(F.plan).length && !F.plan.month1 ? fastPlanned(d) : (tg && tg.k === "sunnah") || fastPlanned(d)) nx.push({ d:d, t:tg && tg.k === "sunnah" ? tg : { n:"Planned" } }); }
+      if (ownPlan ? fastPlanned(d) : (tg && tg.k === "sunnah") || fastPlanned(d)) nx.push({ d:d, t:tg && tg.k === "sunnah" ? tg : { n:"Planned" } }); }
     var stats = el("div", "fstat3");
     [["This month", cm + (cm === 1 ? " fast" : " fasts"), now.toLocaleDateString(undefined, { month:"long" })],
      ["This year", cy + (cy === 1 ? " fast" : " fasts"), cq + " of them make-up"],
-     [Object.keys(F.plan).length ? "Next planned fast" : "Next Sunnah fast", nx.length ? nx[0].d.toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" }) : "–", nx.length ? nx[0].t.n : ""]]
+     [ownPlan ? "Next planned fast" : "Next Sunnah fast", nx.length ? nx[0].d.toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" }) : "–", nx.length ? nx[0].t.n : ""]]
       .forEach(function (x) { var c = el("div", "fs3"); c.appendChild(el("span", null, x[0])); c.appendChild(el("b", null, x[1])); c.appendChild(el("small", null, x[2])); stats.appendChild(c); });
     p.appendChild(stats);
     // calendar
@@ -4721,6 +4725,12 @@ li.mrow2 .label{display:flex;flex-direction:column}
       c.title = d.toDateString() + (tg ? " · " + tg.n : "") + (v ? " · fasted" + (v === "qada" ? " (make-up)" : "") : "");
       c.onclick = function () {
         if (tg && tg.k === "eid") { alertMsg("Fasting isn't allowed on " + tg.n.split(" —")[0] + "."); return; }
+        if (k > tk) {   // a day still to come: tap to plan it, tap again to take it off the plan
+          if (tg && tg.k === "ramadan") { alertMsg("Ramaḍān days are already fasts."); return; }
+          if (fastPlanned(d)) { if (F.planDays[k]) delete F.planDays[k]; else F.unplan[k] = 1; }
+          else { if (F.unplan[k]) delete F.unplan[k]; else F.planDays[k] = 1; }
+          save(); stayRender("tl-fast"); return;
+        }
         var cur = L[k], nxt = !cur ? "fast" : cur === "fast" ? "qada" : null;
         if (cur === "qada") F.owed++; if (nxt === "qada") F.owed = Math.max(0, F.owed - 1);
         if (nxt) L[k] = nxt; else delete L[k]; save(); stayRender("tl-fast"); };
@@ -4729,7 +4739,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var key = el("div", "fkey");
     [["fast", "Fasted"], ["qada", "Make-up fast"], ["plan", "Planned"], ["sunnah", "Sunnah day"], ["ramadan", "Ramaḍān"], ["eid", "No fasting"]].forEach(function (x) { var s2 = el("span"); s2.appendChild(el("i", "fk " + x[0])); s2.appendChild(document.createTextNode(x[1])); key.appendChild(s2); });
     p.appendChild(key);
-    p.appendChild(el("p", "meta", "Tap a day once for a fast, twice for a make-up fast (it takes one off what you owe), three times to clear it. Small numbers are the Hijri date (Umm al-Qurā); it can differ by a day from your local moon-sighting."));
+    p.appendChild(el("p", "meta", "Tap a coming day to plan a fast there (tap again to take it off). For today and past days: tap once for a fast, twice for a make-up fast (it takes one off what you owe), three times to clear it. Small numbers are the Hijri date (Umm al-Qurā); it can differ by a day from your local moon-sighting."));
     if (nx.length > 1) { p.appendChild(el("h3", null, "Coming up"));
       var ul = el("ul", "slrec"); nx.forEach(function (x) { var li = el("li"); li.appendChild(el("span", "slrd", x.d.toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" }))); li.appendChild(el("span", null, x.t.n)); ul.appendChild(li); }); p.appendChild(ul); }
     app.appendChild(p); makeCollapsible("tl-fast");
