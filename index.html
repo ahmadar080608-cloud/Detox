@@ -1830,6 +1830,13 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var it = { id:uid(), text:"Plan this week's fasting", when:"evening", days:[0], to:"tools#tl-fast" };
     if (at >= 0) L.splice(at + 1, 0, it); else L.push(it); save();
   }
+  function rtMigrate5(L){   // Dec 2026: log the day's Sunnah prayers each evening, just before the adhkar before sleep
+    if (state.routineV5) return; state.routineV5 = 1;
+    if (L.some(function (x) { return x.to === "tools#tl-sunnah" && x.when === "evening"; })) { save(); return; }
+    var it = { id:uid(), text:"Log today's Sunnah prayers", when:"evening", days:[], to:"tools#tl-sunnah" };
+    var at = -1; L.forEach(function (x, i) { if (at < 0 && x.to === "adhkar:sleep") at = i; });
+    if (at >= 0) L.splice(at, 0, it); else L.push(it); save();
+  }
   function rtToSelect(val, onch){
     var sel = el("select", "tutsel"); sel.setAttribute("aria-label", "Opens");
     var o0 = el("option", null, "Opens: nothing (just a tick)"); o0.value = ""; sel.appendChild(o0);
@@ -1881,7 +1888,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     box.appendChild(el("p", "meta", "Remind at: you get a notification at that time while the app is open (in a tab, or in the background on your laptop). If the app is closed, the reminder shows at the top of Overview when you next open it, for up to 90 minutes after."));
   }
   function routinePanel(){
-    rtMigrate(routineItems()); rtMigrate3(routineItems());
+    rtMigrate(routineItems()); rtMigrate3(routineItems()); rtMigrate5(routineItems());
     var L = routineItems(), now = new Date(), tk = dkey(now), dow = now.getDay();
     state.routineDone = state.routineDone || {};
     Object.keys(state.routineDone).forEach(function (k) { if (k < dkey(new Date(now.getTime() - 14 * 864e5))) delete state.routineDone[k]; });
