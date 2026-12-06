@@ -50,7 +50,11 @@ const SYM = { alarm: "alarm.fill", moon: "moon.fill", sun: "sun.max.fill", pray:
   tooth: "cross.case.fill", grad: "graduationcap.fill", pen: "pencil", list: "checklist", work: "briefcase.fill", laptop: "laptopcomputer",
   phone: "phone.fill", users: "person.2.fill", dumbbell: "dumbbell.fill", pulse: "figure.run", food: "fork.knife", coffee: "cup.and.saucer.fill",
   cart: "cart.fill", train: "tram.fill", plane: "airplane", heart: "heart.fill", bed: "bed.double.fill", leaf: "leaf.fill", music: "music.note",
-  star: "star.fill", calendar: "calendar" };
+  star: "star.fill", calendar: "calendar", arabic: "character.book.closed.fill", lighthouse: "light.beacon.max.fill",
+  mosque: "building.columns.fill", kaaba: "cube.fill", dua: "hands.sparkles.fill", beads: "circle.dotted", lantern: "lamp.desk.fill",
+  scale: "scalemass.fill", flask: "flask.fill", stethoscope: "stethoscope", bulb: "lightbulb.fill", mic: "mic.fill",
+  money: "sterlingsign.circle.fill", gift: "gift.fill", home: "house.fill", car: "car.fill", bike: "bicycle", mountain: "mountain.2.fill",
+  globe: "globe", camera: "camera.fill", code: "chevron.left.forwardslash.chevron.right", target: "target" };
 function icon(stack, name, color, size) {
   let s = SFSymbol.named(SYM[name] || "circle.fill");
   if (!s || !s.image) s = SFSymbol.named("circle.fill");

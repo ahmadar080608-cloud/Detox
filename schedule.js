@@ -32,6 +32,28 @@
     music:'<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
     star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
     calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    arabic:'<text x="12" y="18.5" text-anchor="middle" font-size="21" font-weight="700" font-family="Amiri, \'Noto Naskh Arabic\', \'Geeza Pro\', serif" fill="currentColor" stroke="none">ع</text>',
+    lighthouse:'<path d="M10 8h4l1.4 13H8.6z"/><path d="M9 8l3-3.5L15 8"/><path d="M9.3 12.5h5.4M8.9 16.5h6.2"/><path d="M3 5l4 1.5M3 10l4-1.5M21 5l-4 1.5M21 10l-4-1.5"/><path d="M5 21h14"/>',
+    mosque:'<path d="M7 21v-7a5 5 0 0 1 10 0v7"/><path d="M12 6v3"/><path d="M3 21V10.5l1-2.5 1 2.5V21M19 21V10.5l1-2.5 1 2.5V21"/><path d="M2 21h20"/><path d="M10.5 21v-3a1.5 1.5 0 0 1 3 0v3"/>',
+    kaaba:'<path d="M4 7.5l8-3.5 8 3.5v9.5l-8 3.5-8-3.5z"/><path d="M4 7.5l8 3.5 8-3.5M12 11v9.5"/><path d="M4 11l8 3.5 8-3.5"/>',
+    dua:'<path d="M7.5 21v-4.5L4 12V6.5a1.3 1.3 0 0 1 2.6 0V11"/><path d="M6.6 10.5l3.4 4V21"/><path d="M16.5 21v-4.5L20 12V6.5a1.3 1.3 0 0 0-2.6 0V11"/><path d="M17.4 10.5l-3.4 4V21"/>',
+    beads:'<circle cx="12.0" cy="3.3" r="1.1"/><circle cx="16.4" cy="5.1" r="1.1"/><circle cx="18.2" cy="9.5" r="1.1"/><circle cx="16.4" cy="13.9" r="1.1"/><circle cx="7.6" cy="13.9" r="1.1"/><circle cx="5.8" cy="9.5" r="1.1"/><circle cx="7.6" cy="5.1" r="1.1"/><circle cx="12" cy="15.7" r="1.1"/><path d="M12 16.8v2.7M10.4 22l1.6-2.5 1.6 2.5"/>',
+    lantern:'<path d="M12 2v2"/><path d="M9 4h6l1 3H8z"/><path d="M8 7c-1.2 3.3-1 6.8 1 10h6c2-3.2 2.2-6.7 1-10"/><path d="M12 7v10"/><path d="M9 17l-.8 3h7.6l-.8-3"/>',
+    scale:'<path d="M12 3v17M7.5 20.5h9M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+    flask:'<path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.4 15h9.2"/>',
+    stethoscope:'<path d="M5 3v5a4 4 0 0 0 8 0V3"/><path d="M9 12v3a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="11" r="2"/>',
+    bulb:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+    money:'<circle cx="12" cy="12" r="9"/><path d="M14.5 8.6A2.5 2.5 0 0 0 10 10v6M8.5 16h7M8.5 12.5h4.5"/>',
+    gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13"/><path d="M12 8c-2-4-5-4-5-2s3 2 5 2c2 0 5 0 5-2s-3-2-5 2"/>',
+    home:'<path d="M3 11l9-7 9 7"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
+    car:'<path d="M4 16v-4l2.2-5h11.6L20 12v4z"/><path d="M4 12h16"/><circle cx="8" cy="16.5" r="1.8"/><circle cx="16" cy="16.5" r="1.8"/>',
+    bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h5l3 7M10 9l3 7H6M8.5 6h3"/>',
+    mountain:'<path d="M2 20l7-12 4 6 3-4 6 10z"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    camera:'<path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
+    target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     // UI only
     check:'<path d="M5 12l4.5 4.5L19 7"/>',
     repeat:'<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
@@ -43,11 +65,26 @@
     download:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
     clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
   };
-  var PICK = ["alarm","moon","sun","pray","quran","drop","tooth","grad","pen","list","work","laptop","phone","users","dumbbell","pulse","food","coffee","cart","train","plane","heart","bed","leaf","music","star","calendar"];
+  var PICK = ["alarm","moon","sun","pray","quran","drop","tooth","grad","pen","list","work","laptop","phone","users","dumbbell","pulse","food","coffee","cart","train","plane","heart","bed","leaf","music","star","calendar",
+    "arabic","lighthouse","mosque","kaaba","dua","beads","lantern","scale","flask","stethoscope","bulb","mic","money","gift","home","car","bike","mountain","globe","camera","code","target"];
   var COLORS = ["#f28b82","#6c9bd2","#81c995","#f6c453","#c58af9","#5ec4d6","#fcad70","#ff8bcb","#9aa0a6","#e0603f"];
 
   // pick an icon from the words in a task's title
   var GUESS = [
+    [/\b(arabic|nahw|sarf|balagha|balaghah|madinah book|vocab)\b/i, "arabic"],
+    [/\b(du'?a|dua'?s|supplication)\b/i, "dua"],
+    [/\b(dhikr|tasbih|tasbeeh|istighfar|salawat)\b/i, "beads"],
+    [/\b(umrah|hajj|makkah|mecca|kaaba|ka'?bah)\b/i, "kaaba"],
+    [/\b(ramadan|ramadhan|i'?tikaf)\b/i, "lantern"],
+    [/\b(fiqh|usul|aqeedah|aqidah)\b/i, "scale"],
+    [/\b(khutbah|khutba|talk|speech|presentation)\b/i, "mic"],
+    [/\b(chemistry|biochem|pharmacology|science)\b/i, "flask"],
+    [/\b(finance|budget|bank|bills?|pay|money|invest)\b/i, "money"],
+    [/\b(birthday|gift|present)\b/i, "gift"],
+    [/\b(home|house|chores)\b/i, "home"],
+    [/\b(bike|cycle|cycling)\b/i, "bike"],
+    [/\b(idea|ideas|business|brainstorm)\b/i, "bulb"],
+    [/\b(goals?|target)\b/i, "target"],
     [/\b(pray|prayer|salah|salat|fajr|dhuhr|zuhr|asr|maghrib|isha|jumu?'?ah|masjid|mosque|tahajjud|witr|duha|taraweeh)\b/i, "pray"],
     [/\b(qur'?an|quran|hifz|hifdh|tilawah|surah|juz|mushaf|murajaah|tadabbur|tafsir|tafseer)\b/i, "quran"],
     [/\b(wudu|wudhu|ghusl|shower|bath|water|drink)\b/i, "drop"],
