@@ -4493,7 +4493,12 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var hh = el("input"); hh.type = "number"; hh.min = 0; hh.max = 24; hh.placeholder = "0"; hh.setAttribute("aria-label", "Hours");
     var mm = el("input"); mm.type = "number"; mm.min = 0; mm.max = 59; mm.placeholder = "0"; mm.setAttribute("aria-label", "Minutes");
     var pk = el("input"); pk.type = "number"; pk.min = 0; pk.max = 2000; pk.placeholder = "0"; pk.setAttribute("aria-label", "Pickups");
-    var fill = function () { var e = L[dt.value]; if (e && e.m != null) { hh.value = Math.floor(e.m / 60); mm.value = e.m % 60; } else { hh.value = ""; mm.value = ""; } pk.value = e && e.pk != null ? e.pk : ""; };
+    var del = el("button", "ghost danger"), delArmed = false;
+    var fill = function () { var e = L[dt.value]; if (e && e.m != null) { hh.value = Math.floor(e.m / 60); mm.value = e.m % 60; } else { hh.value = ""; mm.value = ""; } pk.value = e && e.pk != null ? e.pk : "";
+      delArmed = false; del.textContent = "Delete"; del.style.display = e && (e.m != null || e.pk != null) ? "" : "none"; };
+    del.onclick = function () {
+      if (!delArmed) { delArmed = true; del.textContent = "Press again to delete " + (dt.value === tk ? "today" : new Date(dt.value + "T12:00").toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" })); return; }
+      delete L[dt.value]; save(); render(); scrollTo_("tl-screen"); };
     dt.onchange = fill; fill();
     var lab = function (t, inp) { var w = el("label", "sllab"); w.appendChild(el("span", null, t)); w.appendChild(inp); return w; };
     var sv = el("button", "cta"); sv.appendChild(icon("plus")); sv.appendChild(document.createTextNode("Save"));
@@ -4504,7 +4509,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
       if (hasP) e.pk = Math.max(0, parseInt(pk.value, 10) || 0);
       save(); render(); scrollTo_("tl-screen"); };
     f.appendChild(lab("Day", dt)); f.appendChild(lab("Hours", hh)); f.appendChild(lab("Minutes", mm)); f.appendChild(lab("Pickups", pk));
-    var sw = el("div", "slsave"); sw.appendChild(sv); f.appendChild(sw);
+    var sw = el("div", "slsave"); sw.appendChild(sv); sw.appendChild(del); f.appendChild(sw);
     p.appendChild(f);
     // pickups: how many times you picked the phone up (typed in from Screen Time)
     var te = L[tk] || {};
@@ -4555,7 +4560,8 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var tl = el("div", "sltarget"); tl.style.bottom = (20 + Math.round(lim / mx * 120)) + "px"; tl.appendChild(el("span", null, "limit " + mfmt(lim))); bars.appendChild(tl);
     days.forEach(function (x) { var c = el("div", "slbar" + (x.k === tk ? " today" : "")), b = el("i");
       if (x.e && x.e.m != null) { b.style.height = Math.max(4, Math.round(x.e.m / mx * 120)) + "px"; b.className = x.e.m <= lim ? "ok" : x.e.m <= lim * 1.25 ? "mid" : "low";
-        c.title = x.d.toDateString() + ": " + mfmt(x.e.m) + (x.e.r ? " · " + x.e.r + " urges resisted" : ""); }
+        c.title = x.d.toDateString() + ": " + mfmt(x.e.m) + (x.e.r ? " · " + x.e.r + " urges resisted" : "") + " · tap to change or delete";
+        c.style.cursor = "pointer"; c.onclick = function () { dt.value = x.k; fill(); dt.scrollIntoView({ behavior:"smooth", block:"center" }); }; }
       c.appendChild(el("em", null, x.e && x.e.m != null ? mfmt(x.e.m) : "")); c.appendChild(b);
       c.appendChild(el("span", null, x.d.toLocaleDateString(undefined, { weekday:"short" }))); bars.appendChild(c); });
     p.appendChild(bars);
