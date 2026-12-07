@@ -1544,6 +1544,13 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var HID = state.navHidden || {}, PINS = (state.navPins || []).filter(function (id) { return byId[id] && !navOff(id); });
     var sb = el("button", "navsearch"); sb.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'; sb.appendChild(el("span", null, "Search")); sb.appendChild(el("kbd", null, "Ctrl K"));
     sb.onclick = openSearch; navEl.appendChild(sb);
+    if (pipDocOK) {
+      var mb = el("button", "navsearch navmini"); mb.title = "A small حرص window that stays on top of your other apps";
+      mb.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="7" height="6" rx="1"/></svg>';
+      mb.appendChild(el("span", null, miniOpen() ? "Mini حرص is open" : "Mini حرص"));
+      mb.onclick = function () { if (miniOpen()) { pip.win.close(); } else openMini(); };
+      navEl.appendChild(mb);
+    }
     if (PINS.length) { navEl.appendChild(el("div", "navlbl", "Pinned")); PINS.forEach(function (id) { var b = navBtn(byId[id], false); b.classList.add("pinned"); navEl.appendChild(b); }); navEl.appendChild(el("div", "navsep")); }
     var nb0 = navBtn; var HAS_KIDS = function (id) { return PAGES.some(function (x) { return x.parent === id; }); };
     navBtn = function (p, child) { if (navOff(p.id) || (PINS.indexOf(p.id) >= 0 && !HAS_KIDS(p.id))) { var x = el("span"); x.hidden = true; return x; } return nb0(p, child); };
@@ -3262,7 +3269,8 @@ li.mrow2 .label{display:flex;flex-direction:column}
   function pipColours(){ var cs = getComputedStyle(document.documentElement); return { bg: mode === "focus" ? (cs.getPropertyValue("--c1").trim() || "#1f4f4a") : (cs.getPropertyValue("--c4").trim() || "#b9822b"), accent: cs.getPropertyValue("--accent").trim() || "#e0603f" }; }
   function pipLabel(){ return mode === "focus" ? "Focus · " + state.focusMin + " min" : "Break · " + state.breakMin + " min"; }
   function paintPip(){
-    if (pip.win) {
+    if (pip.win && pip.kind === "app") { miniTimer(); }
+    else if (pip.win) {
       var d = pip.win.document, c = pipColours();
       d.body.style.background = c.bg;
       d.getElementById("pm").textContent = pipLabel();
@@ -3279,7 +3287,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   }
   function openDocPip(){
     documentPictureInPicture.requestWindow({ width: 280, height: 190 }).then(function (w) {
-      pip.win = w; var d = w.document;
+      pip.win = w; pip.kind = "timer"; var d = w.document;
       var lk = d.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Lalezar&display=swap"; d.head.appendChild(lk);
       var st = d.createElement("style");
       st.textContent = "html,body{margin:0;height:100%}body{color:#fff;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .4s;user-select:none}" +
@@ -3327,10 +3335,126 @@ li.mrow2 .label{display:flex;flex-direction:column}
     } catch (e) { alertMsg("Couldn't open the mini timer here."); }
   }
   function togglePip(){
+    if (pip.win && pip.kind === "app") { miniTimer(); return; }   // the mini app already has the timer in it
     if (pip.win) { pip.win.close(); pip.win = null; paintTimer(); return; }
     if (pip.video && pipOpen()) { try { if (document.exitPictureInPicture && document.pictureInPictureElement) document.exitPictureInPicture(); else pip.video.webkitSetPresentationMode("inline"); } catch (e) {} return; }
     if (pipDocOK) openDocPip(); else videoPip();
   }
+
+  // ---------- Mini حرص: a small window that stays on top of everything (Chrome/Edge on a computer) ----------
+  // Timer, what's on now and next from the schedule, today's routine to tick off, and quick links into the full app.
+  function miniOpen(){ return !!(pip.win && pip.kind === "app"); }
+  function openMini(){
+    if (!pipDocOK) { alertMsg("The mini app needs Chrome or Edge on a computer."); return; }
+    if (miniOpen()) { try { pip.win.focus(); } catch (e) {} return; }
+    if (pip.win) { pip.win.close(); pip.win = null; }
+    documentPictureInPicture.requestWindow({ width: 340, height: 560 }).then(function (w) {
+      pip.win = w; pip.kind = "app"; var d = w.document;
+      var lk = d.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Lalezar&display=swap"; d.head.appendChild(lk);
+      var cs = getComputedStyle(document.documentElement), v = function (n, f) { return cs.getPropertyValue(n).trim() || f; };
+      var st = d.createElement("style");
+      st.textContent = ":root{--bg:" + v("--bg", "#f4f1ec") + ";--card:" + v("--card", "#fff") + ";--ink:" + v("--ink", "#1b1d1c") + ";--muted:" + v("--muted", "#777") + ";--line:" + v("--line", "#e4e0da") + ";--accent:" + v("--accent", "#e0603f") + "}" +
+        "*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.35 Inter,system-ui,sans-serif;padding:10px;user-select:none}" +
+        "svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
+        ".hd{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}.hd b{font-family:Lalezar,Inter,sans-serif;font-size:22px;color:var(--accent);font-weight:400}.hd span{font-size:12px;color:var(--muted);font-weight:600}" +
+        ".card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}" +
+        ".lbl{font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}" +
+        ".tm{border:0;color:#fff;transition:background .4s}.tm .lbl{color:rgba(255,255,255,.85)}.trow{display:flex;align-items:center;gap:8px}" +
+        "#tt{font-family:Lalezar,Inter,sans-serif;font-size:40px;line-height:1;font-variant-numeric:tabular-nums;flex:1}" +
+        ".tm button{font:700 12px Inter,system-ui,sans-serif;border-radius:999px;padding:6px 11px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}.tm button.p{background:#fff;color:#1b1d1c;border-color:#fff}" +
+        "#tw{font-size:12px;opacity:.85;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+        ".it{display:flex;align-items:center;gap:8px;padding:4px 0}.it .bar{width:4px;align-self:stretch;border-radius:3px;flex:none}.it .t{flex:1;min-width:0}.it .t b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it small{color:var(--muted);font-size:11.5px}.it .r{font-size:11px;font-weight:700;color:var(--accent);white-space:nowrap}" +
+        ".rw{display:flex;align-items:center;gap:6px;padding:3px 0}.rw .go{flex:1;min-width:0;display:flex;align-items:center;gap:7px;background:none;border:0;padding:4px 2px;color:var(--ink);font:600 13px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;border-radius:8px}.rw .go:hover{background:var(--bg)}" +
+        ".rw .go span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw.done .go{color:var(--muted);text-decoration:line-through}" +
+        ".ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;padding:0;flex:none}.done .ck{background:var(--accent);border-color:var(--accent)}" +
+        ".part{font-size:11px;font-weight:700;color:var(--muted);margin:6px 0 1px}.part.now{color:var(--accent)}.empty{color:var(--muted);font-size:12.5px}" +
+        ".ql{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ql button{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;color:var(--ink);font:600 11px Inter,system-ui,sans-serif;cursor:pointer}.ql button:hover{border-color:var(--accent)}";
+      d.head.appendChild(st);
+      w.addEventListener("pagehide", function () { pip.win = null; pip.kind = null; paintTimer(); renderNav(); });
+      miniRender(); paintTimer(); renderNav();
+    }).catch(function () { alertMsg("Couldn't open the mini app. Try again."); });
+  }
+  function miniOpenPage(fn){   // open something in the full app and bring its window forward
+    fn(); try { window.focus(); } catch (e) {}
+  }
+  function miniTimer(){
+    if (!miniOpen()) return; var d = pip.win.document, c = pipColours(), box = d.getElementById("tmr"); if (!box) return;
+    box.style.background = c.bg;
+    d.getElementById("tl").textContent = pipLabel();
+    d.getElementById("tb").textContent = "Blocks today: " + state.blocksToday.count;
+    d.getElementById("tt").textContent = fmt(remaining);
+    d.getElementById("tg").textContent = timerId ? "Pause" : "Start";
+    var t1 = oneThing(); d.getElementById("tw").textContent = t1 ? "Working on: " + t1.text : "";
+  }
+  function miniRender(){
+    if (!miniOpen()) return;
+    var d = pip.win.document, b = d.body, now = new Date();
+    var E = function (tag, cls, txt) { var e = d.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    var I = function (svgEl) { var x = d.createElement("span"); x.style.display = "flex"; x.innerHTML = svgEl.outerHTML; return x; };
+    var keep = b.scrollTop || d.documentElement.scrollTop;
+    b.innerHTML = "";
+    var hd = E("div", "hd"); hd.appendChild(E("b", null, "حرص")); hd.appendChild(E("span", null, now.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" }))); b.appendChild(hd);
+
+    // timer
+    var tm = E("div", "card tm"); tm.id = "tmr";
+    var tl = E("div", "lbl"); var a1 = E("span"); a1.id = "tl"; var a2 = E("span"); a2.id = "tb"; tl.appendChild(a1); tl.appendChild(a2); tm.appendChild(tl);
+    var tr = E("div", "trow"); var tt = E("div"); tt.id = "tt"; tr.appendChild(tt);
+    var tg = E("button", "p"); tg.id = "tg"; tg.onclick = toggleTimer; tr.appendChild(tg);
+    var sk = E("button", null, "Skip"); sk.onclick = skipTimer; tr.appendChild(sk);
+    var rs = E("button", null, "↺"); rs.title = "Reset"; rs.onclick = function () { stop(); mode = "focus"; remaining = state.focusMin*60; paintTimer(); }; tr.appendChild(rs);
+    tm.appendChild(tr); var tw = E("div"); tw.id = "tw"; tm.appendChild(tw); b.appendChild(tm);
+
+    // now & next from the schedule
+    if (window.DetoxSchedule && DetoxSchedule.now) {
+      var nn = DetoxSchedule.now(), sc = E("div", "card"), sl = E("div", "lbl"); sl.appendChild(E("span", null, "Schedule")); sc.appendChild(sl);
+      var item = function (it, right) {
+        var r = E("div", "it"); var bar = E("i", "bar"); bar.style.background = it.color || "var(--accent)"; r.appendChild(bar);
+        var t = E("div", "t"); t.appendChild(E("b", null, it.title || "Untitled")); t.appendChild(E("small", null, it.startT + (it.end > it.start ? " – " + it.endT : ""))); r.appendChild(t);
+        if (right) r.appendChild(E("span", "r", right)); r.style.cursor = "pointer"; r.onclick = function () { miniOpenPage(function () { go("schedule"); }); }; return r; };
+      var mins = function (m) { return m < 60 ? m + "m" : Math.floor(m / 60) + "h" + (m % 60 ? " " + m % 60 + "m" : ""); };
+      (nn.cur || []).forEach(function (it) { sc.appendChild(item(it, it.left > 0 ? mins(it.left) + " left" : "now")); });
+      if (nn.next) sc.appendChild(item(nn.next, "in " + mins(Math.max(1, nn.next.inMin))));
+      if (!(nn.cur || []).length && !nn.next) sc.appendChild(E("div", "empty", "Nothing else on your schedule today."));
+      b.appendChild(sc);
+    }
+
+    // today's routine
+    var L = routineItems(), tk = dkey(now);
+    state.routineDone = state.routineDone || {};
+    var done = state.routineDone[tk] = state.routineDone[tk] || {};
+    var today = L.filter(function (x) { return rtShows(x, now); });
+    var rc = E("div", "card"), rl = E("div", "lbl"); rl.appendChild(E("span", null, "Today's routine"));
+    rl.appendChild(E("span", null, today.filter(function (x) { return done[x.id]; }).length + "/" + today.length)); rc.appendChild(rl);
+    var hr = now.getHours(), curW = hr < 12 ? "morning" : hr < 17 ? "afternoon" : "evening";
+    if (!today.length) rc.appendChild(E("div", "empty", "No routine set for today."));
+    RT_WHEN.forEach(function (wh) {
+      var its = today.filter(function (x) { return x.when === wh[0]; }); if (!its.length) return;
+      rc.appendChild(E("div", "part" + (wh[0] === curW ? " now" : ""), wh[1] + (wh[0] === curW ? " · now" : "")));
+      its.forEach(function (x) {
+        var dn = !!done[x.id], r = E("div", "rw" + (dn ? " done" : ""));
+        var ck = E("button", "ck"); ck.title = dn ? "Untick" : "Tick off";
+        if (dn) ck.innerHTML = '<svg viewBox="0 0 24 24" class="ic" style="width:14px;height:14px;stroke-width:3"><path d="M5 12l5 5L20 7"/></svg>';
+        ck.onclick = function () { if (done[x.id]) delete done[x.id]; else done[x.id] = 1; save(); if (state.tab === "home") render(); else miniRender(); };
+        var g = E("button", "go"); g.appendChild(I(icon(rtIcon(x.to)))); g.appendChild(E("span", null, x.text));
+        g.title = x.to ? "Open " + (rtLabel(x.to) || "it") + " in حرص" : "Tick off";
+        g.onclick = function () { if (!x.to) { ck.onclick(); return; } done[x.id] = 1; save(); miniOpenPage(function () { rtGo(x.to); }); };
+        r.appendChild(ck); r.appendChild(g); rc.appendChild(r);
+      });
+    });
+    b.appendChild(rc);
+
+    // quick links
+    var ql = E("div", "ql");
+    [["home","Overview"],["schedule","Schedule"],["todo","To-do"],["quran","Qur'an"],["adhkar","Adhkar"],["tools","Tools"]].forEach(function (q) {
+      if (!byId[q[0]]) return;
+      var bt = E("button"); bt.appendChild(I(icon(byId[q[0]].icon))); bt.appendChild(E("span", null, q[1]));
+      bt.onclick = function () { miniOpenPage(function () { go(q[0]); }); }; ql.appendChild(bt);
+    });
+    b.appendChild(ql);
+    miniTimer();
+    b.scrollTop = keep; d.documentElement.scrollTop = keep;
+  }
+  setInterval(function () { if (miniOpen()) miniRender(); }, 60000);   // keeps "now / next" and the day's routine current
   function stop(){ if (timerId) clearInterval(timerId); timerId = null; }
   function tick(){
     remaining = Math.max(0, Math.round((endAt - Date.now())/1000));
@@ -6003,6 +6127,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   }
 
   function render(){
+    if (typeof miniRender === "function") try { miniRender(); } catch (e) {}
     app.innerHTML = "";
     renderNav();
     var t = state.tab;
