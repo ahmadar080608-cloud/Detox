@@ -3290,13 +3290,27 @@ li.mrow2 .label{display:flex;flex-direction:column}
     try {
       if (!window.speechSynthesis) { hum(toBreak); return; }
       var u = new SpeechSynthesisUtterance(toBreak ? "Time for a break." : "Back to focus.");
+      // pick the most natural-sounding English voice the device has (British first)
+      var vs = speechSynthesis.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+      var score = function (v) { return (/natural|neural|enhanced|premium/i.test(v.name) ? 4 : 0) + (/en[-_]GB/i.test(v.lang) ? 2 : 0) + (/google|daniel|serena|sonia|libby|ryan/i.test(v.name) ? 1 : 0); };
+      vs.sort(function (a, b) { return score(b) - score(a); }); if (vs[0]) { u.voice = vs[0]; u.lang = vs[0].lang; }
       u.rate = 0.95; u.pitch = 1; speechSynthesis.cancel(); speechSynthesis.speak(u);
     } catch (e) { hum(toBreak); }
   }
+  function beep(toBreak){   // one soft tone, twice for a break, once to get back to focus; no melody
+    audioUnlock(); if (!actx) return;
+    var t = actx.currentTime + 0.05;
+    for (var i = 0; i < (toBreak ? 2 : 1); i++) {
+      var o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.4); t += 0.45;
+    }
+  }
+  try { if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } } catch (e) {}
   function chime(toBreak){
     var k = state.timerSound;
     if (k === false || k === "off") return;
-    if (k === "voice") say(toBreak); else hum(toBreak);
+    if (k === "hum") hum(toBreak); else if (k === "beep") beep(toBreak); else say(toBreak);
   }
   function blockNotice(toBreak){
     chime(toBreak);
@@ -3611,11 +3625,11 @@ li.mrow2 .label{display:flex;flex-direction:column}
     p2.appendChild(numRow("Focus length", "How long each focus block lasts", "focusMin", 5, 120));
     p2.appendChild(numRow("Break length", "Rest between blocks", "breakMin", 1, 60));
     var sr = el("div", "setrow");
-    var sl = el("div", "sl"); sl.appendChild(el("b", null, "Sound")); sl.appendChild(el("span", null, "Voices only, no instruments. Plays when a break starts and when it's time to focus again.")); sr.appendChild(sl);
+    var sl = el("div", "sl"); sl.appendChild(el("b", null, "Sound")); sl.appendChild(el("span", null, "No music or instruments. Plays when a break starts and when it's time to focus again.")); sr.appendChild(sl);
     var sw2 = el("div", "row");
-    var cur = state.timerSound === false ? "off" : (state.timerSound || "hum");
+    var cur = state.timerSound === false ? "off" : (state.timerSound || "voice");
     var sel = el("select", "tutsel"); sel.setAttribute("aria-label", "Timer sound");
-    [["hum","Humming voices"],["voice","Spoken (\"Time for a break\")"],["off","Off"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
+    [["voice","Spoken (\"Time for a break\")"],["beep","Soft beep"],["hum","Humming voices"],["off","Off"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
     sel.value = cur; sel.onchange = function () { state.timerSound = sel.value; save(); tb.disabled = sel.value === "off"; };
     var tb = el("button", "ghost sm", "Play"); tb.disabled = cur === "off";
     tb.onclick = function () { chime(true); setTimeout(function () { chime(false); }, 2600); };
