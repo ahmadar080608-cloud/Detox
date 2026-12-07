@@ -3240,11 +3240,96 @@ li.mrow2 .label{display:flex;flex-direction:column}
   function fmt(s){ var m = Math.floor(s/60), r = s%60; return (m<10?"0":"")+m+":"+(r<10?"0":"")+r; }
   function paintTimer(){
     document.title = (timerId ? fmt(remaining) + " · " : "") + "حرص · Focus Hub";
+    paintPip();
     var t = document.getElementById("timer"); if (!t) return;
     t.textContent = fmt(remaining);
     document.getElementById("mode").textContent = mode === "focus" ? "Focus · " + state.focusMin + " min" : "Break · " + state.breakMin + " min";
     document.getElementById("startBtn").textContent = timerId ? "Pause" : "Start";
+    var pb = document.getElementById("pipBtn"); if (pb) pb.textContent = pipOpen() ? "Close mini timer" : "Mini timer";
     document.getElementById("blocks").textContent = "Completed focus blocks today: " + state.blocksToday.count;
+  }
+  function toggleTimer(){ if (timerId) stop(); else { endAt = Date.now() + remaining*1000; timerId = setInterval(tick, 250); } paintTimer(); }
+  function skipTimer(){ stop(); if (mode === "focus") { mode = "break"; remaining = state.breakMin*60; } else { mode = "focus"; remaining = state.focusMin*60; } paintTimer(); }
+
+  // ---------- mini timer (picture-in-picture), like YouTube's little floating player ----------
+  // Chrome/Edge on a computer: a small always-on-top window with real buttons (Document Picture-in-Picture).
+  // iPhone/iPad Safari and others: a floating video of the timer; its play/pause button starts and pauses the timer.
+  var pip = { win: null, video: null, canvas: null, draw: null };
+  var pipDocOK = "documentPictureInPicture" in window;
+  function pipVideoOK(){ var v = document.createElement("video"); return !!(document.pictureInPictureEnabled || v.webkitSupportsPresentationMode) && !!HTMLCanvasElement.prototype.captureStream; }
+  function pipSupported(){ return pipDocOK || pipVideoOK(); }
+  function pipOpen(){ return !!(pip.win || (pip.video && (document.pictureInPictureElement === pip.video || pip.video.webkitPresentationMode === "picture-in-picture"))); }
+  function pipColours(){ var cs = getComputedStyle(document.documentElement); return { bg: mode === "focus" ? (cs.getPropertyValue("--c1").trim() || "#1f4f4a") : (cs.getPropertyValue("--c4").trim() || "#b9822b"), accent: cs.getPropertyValue("--accent").trim() || "#e0603f" }; }
+  function pipLabel(){ return mode === "focus" ? "Focus · " + state.focusMin + " min" : "Break · " + state.breakMin + " min"; }
+  function paintPip(){
+    if (pip.win) {
+      var d = pip.win.document, c = pipColours();
+      d.body.style.background = c.bg;
+      d.getElementById("pm").textContent = pipLabel();
+      d.getElementById("pt").textContent = fmt(remaining);
+      d.getElementById("pg").textContent = timerId ? "Pause" : "Start";
+      var t1 = oneThing(); d.getElementById("pw").textContent = mode === "focus" && t1 ? t1.text : "";
+    }
+    if (pip.draw) pip.draw();
+    if (pip.video && pipOpen()) {   // keep the floating player's play/pause button showing the timer's state
+      var v = pip.video;
+      if (timerId && v.paused) v.play().catch(function () {});
+      else if (!timerId && !v.paused) setTimeout(function () { if (!timerId && !v.paused) v.pause(); }, 300);
+    }
+  }
+  function openDocPip(){
+    documentPictureInPicture.requestWindow({ width: 280, height: 190 }).then(function (w) {
+      pip.win = w; var d = w.document;
+      var lk = d.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@600;700&family=Lalezar&display=swap"; d.head.appendChild(lk);
+      var st = d.createElement("style");
+      st.textContent = "html,body{margin:0;height:100%}body{color:#fff;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:background .4s;user-select:none}" +
+        "#pm{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.85}#pt{font-family:Lalezar,Inter,sans-serif;font-size:64px;line-height:1;font-variant-numeric:tabular-nums}" +
+        "#pw{font-size:12px;opacity:.85;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px}.b{display:flex;gap:8px;margin-top:6px}" +
+        "button{font:700 13px Inter,system-ui,sans-serif;border-radius:999px;padding:7px 16px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}#pg{background:#fff;color:#1b1d1c;border-color:#fff}";
+      d.head.appendChild(st);
+      d.body.innerHTML = '<div id="pm"></div><div id="pt"></div><div id="pw"></div><div class="b"><button id="pg"></button><button id="ps">Skip</button></div>';
+      d.getElementById("pg").onclick = toggleTimer;
+      d.getElementById("ps").onclick = skipTimer;
+      w.addEventListener("pagehide", function () { pip.win = null; paintTimer(); });
+      paintTimer();
+    }).catch(function () {});
+  }
+  function videoPip(){
+    if (!pip.video) {
+      var cv = pip.canvas = document.createElement("canvas"); cv.width = 480; cv.height = 270;
+      var x = cv.getContext("2d");
+      pip.draw = function () {
+        var c = pipColours(); x.fillStyle = c.bg; x.fillRect(0, 0, 480, 270);
+        x.fillStyle = "rgba(255,255,255,.85)"; x.textAlign = "center"; x.font = "700 20px Inter, system-ui, sans-serif";
+        x.fillText(pipLabel().toUpperCase() + (timerId ? "" : "  ·  PAUSED"), 240, 62);
+        x.fillStyle = "#fff"; x.font = "120px Lalezar, Inter, system-ui, sans-serif"; x.fillText(fmt(remaining), 240, 190);
+        var t1 = oneThing(); if (mode === "focus" && t1) { x.font = "600 20px Inter, system-ui, sans-serif"; x.fillStyle = "rgba(255,255,255,.85)"; var tx = t1.text; if (tx.length > 38) tx = tx.slice(0, 37) + "…"; x.fillText(tx, 240, 238); }
+      };
+      pip.draw();
+      var v = pip.video = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.autoplay = true;
+      v.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none";
+      v.srcObject = pip.canvas.captureStream(4);
+      document.body.appendChild(v);
+      // the floating player's play/pause button runs the timer
+      var sync = function () { if (!pipOpen()) return; if (v.paused === !!timerId) toggleTimer(); };
+      v.addEventListener("pause", sync); v.addEventListener("play", sync);
+      try { navigator.mediaSession.setActionHandler("play", function () { if (!timerId) toggleTimer(); v.play(); });
+            navigator.mediaSession.setActionHandler("pause", function () { if (timerId) toggleTimer(); v.pause(); }); } catch (e) {}
+      v.addEventListener("leavepictureinpicture", function () { paintTimer(); });
+      v.addEventListener("webkitpresentationmodechanged", function () { paintTimer(); });
+      setInterval(function () { if (pipOpen()) pip.draw(); }, 500);
+    }
+    var vv = pip.video; vv.play();
+    try {
+      if (vv.requestPictureInPicture && document.pictureInPictureEnabled) vv.requestPictureInPicture().catch(function () { alertMsg("Couldn't open the mini timer. Try again in a second."); });
+      else if (vv.webkitSetPresentationMode) vv.webkitSetPresentationMode("picture-in-picture");
+    } catch (e) { alertMsg("Couldn't open the mini timer here."); }
+  }
+  function togglePip(){
+    if (pip.win) { pip.win.close(); pip.win = null; paintTimer(); return; }
+    if (pip.video && pipOpen()) { try { if (document.exitPictureInPicture && document.pictureInPictureElement) document.exitPictureInPicture(); else pip.video.webkitSetPresentationMode("inline"); } catch (e) {} return; }
+    if (pipDocOK) openDocPip(); else videoPip();
   }
   function stop(){ if (timerId) clearInterval(timerId); timerId = null; }
   function tick(){
@@ -3267,10 +3352,12 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var t = el("div", "timer"); t.id = "timer"; h.appendChild(t);
     var c = el("div", "controls");
     var start = el("button", "cta", "Start"); start.id = "startBtn";
-    start.onclick = function () { if (timerId) stop(); else { endAt = Date.now() + remaining*1000; timerId = setInterval(tick, 250); } paintTimer(); };
+    start.onclick = toggleTimer;
     var reset = el("button", "ghost", "Reset"); reset.onclick = function () { stop(); mode = "focus"; remaining = state.focusMin*60; paintTimer(); };
     var skip = el("button", "ghost", "Skip to break"); skip.onclick = function () { stop(); mode = "break"; remaining = state.breakMin*60; paintTimer(); };
-    c.appendChild(start); c.appendChild(reset); c.appendChild(skip); h.appendChild(c);
+    c.appendChild(start); c.appendChild(reset); c.appendChild(skip);
+    if (pipSupported()) { var pb = el("button", "ghost", "Mini timer"); pb.id = "pipBtn"; pb.title = "A small floating timer that stays on top of other apps and windows"; pb.onclick = togglePip; c.appendChild(pb); }
+    h.appendChild(c);
     var b = el("div", "blocks"); b.id = "blocks"; h.appendChild(b);
     app.appendChild(h);
 
