@@ -3255,24 +3255,47 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var pb = document.getElementById("pipBtn"); if (pb) pb.textContent = pipOpen() ? "Close mini timer" : "Mini timer";
     document.getElementById("blocks").textContent = "Completed focus blocks today: " + state.blocksToday.count;
   }
-  // ---------- chime when a block ends (soft bells, made in the browser, no sound files) ----------
+  // ---------- sound when a block ends: voices only, no instruments ----------
+  // "hum": two voices singing an "ooh-ahh" (made in the browser with vowel filters, no sound files)
+  // "voice": the device says "Time for a break" / "Back to focus"
   var actx = null;
   function audioUnlock(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {} }
-  function chime(toBreak){
-    if (state.timerSound === false) return;
-    audioUnlock(); if (!actx) return;
-    var t0 = actx.currentTime + 0.05;
-    // going on a break: three notes stepping down; back to focus: three notes stepping up
-    var notes = toBreak ? [1318.5, 1046.5, 784] : [784, 1046.5, 1318.5];
-    notes.forEach(function (f, i) {
-      var t = t0 + i * 0.32;
-      [[f, 0.22], [f * 2.76, 0.05]].forEach(function (pt) {   // a bell: the note plus a quiet overtone
-        var o = actx.createOscillator(), g = actx.createGain();
-        o.type = "sine"; o.frequency.value = pt[0];
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pt[1], t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 1.7);
-      });
+  var VOWEL = { oo: [[300, 1, 8], [870, 0.3, 10], [2240, 0.08, 12]], ah: [[730, 1, 8], [1090, 0.5, 10], [2440, 0.15, 12]] };
+  function sing(out, f0, t, dur, v1, v2){   // one voice holding a note, gliding from vowel v1 to v2
+    var src = actx.createOscillator(); src.type = "sawtooth"; src.frequency.value = f0;
+    var vib = actx.createOscillator(), vg = actx.createGain(); vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f0 * 0.012, t + dur * 0.5);
+    vib.connect(vg); vg.connect(src.frequency);
+    var env = actx.createGain(); env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(1, t + 0.12);
+    env.gain.setValueAtTime(1, t + dur - 0.25); env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(env);
+    VOWEL[v1].forEach(function (fm, i) {
+      var bp = actx.createBiquadFilter(), g = actx.createGain(); bp.type = "bandpass"; bp.Q.value = fm[2];
+      bp.frequency.setValueAtTime(fm[0], t); bp.frequency.linearRampToValueAtTime(VOWEL[v2][i][0], t + dur * 0.6);
+      g.gain.setValueAtTime(fm[1], t); g.gain.linearRampToValueAtTime(VOWEL[v2][i][1], t + dur * 0.6);
+      env.connect(bp); bp.connect(g); g.connect(out);
     });
+    src.start(t); vib.start(t); src.stop(t + dur + 0.05); vib.stop(t + dur + 0.05);
+  }
+  function hum(toBreak){
+    audioUnlock(); if (!actx) return;
+    var out = actx.createGain(); out.gain.value = 0.5;
+    var comp = actx.createDynamicsCompressor(); out.connect(comp); comp.connect(actx.destination);
+    var t = actx.currentTime + 0.05;
+    // two-part harmony; going on a break steps down and settles, back to focus steps up and opens out
+    var ph = toBreak ? [[[392, 494], "ah", "ah", 0.7], [[330, 392], "ah", "oo", 1.4]] : [[[330, 392], "oo", "oo", 0.6], [[392, 494], "oo", "ah", 1.3]];
+    ph.forEach(function (n) { n[0].forEach(function (f) { sing(out, f, t, n[3], n[1], n[2]); }); t += n[3] - 0.08; });
+  }
+  function say(toBreak){
+    try {
+      if (!window.speechSynthesis) { hum(toBreak); return; }
+      var u = new SpeechSynthesisUtterance(toBreak ? "Time for a break." : "Back to focus.");
+      u.rate = 0.95; u.pitch = 1; speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { hum(toBreak); }
+  }
+  function chime(toBreak){
+    var k = state.timerSound;
+    if (k === false || k === "off") return;
+    if (k === "voice") say(toBreak); else hum(toBreak);
   }
   function blockNotice(toBreak){
     chime(toBreak);
@@ -3566,13 +3589,15 @@ li.mrow2 .label{display:flex;flex-direction:column}
     p2.appendChild(numRow("Focus length", "How long each focus block lasts", "focusMin", 5, 120));
     p2.appendChild(numRow("Break length", "Rest between blocks", "breakMin", 1, 60));
     var sr = el("div", "setrow");
-    var sl = el("div", "sl"); sl.appendChild(el("b", null, "Sound")); sl.appendChild(el("span", null, "A soft chime when a break starts (notes going down) and when it's time to focus again (notes going up)")); sr.appendChild(sl);
+    var sl = el("div", "sl"); sl.appendChild(el("b", null, "Sound")); sl.appendChild(el("span", null, "Voices only, no instruments. Plays when a break starts and when it's time to focus again.")); sr.appendChild(sl);
     var sw2 = el("div", "row");
-    var tb = el("button", "ghost sm", "Play"); tb.onclick = function () { var was = state.timerSound; state.timerSound = true; chime(true); setTimeout(function () { chime(false); state.timerSound = was; }, 1900); };
-    var ss = el("button", "switch" + (state.timerSound !== false ? " on" : "")); ss.setAttribute("role", "switch"); ss.setAttribute("aria-label", "Timer sound");
-    ss.setAttribute("aria-checked", state.timerSound !== false ? "true" : "false");
-    ss.onclick = function () { state.timerSound = state.timerSound === false; save(); render(); };
-    sw2.appendChild(tb); sw2.appendChild(ss); sr.appendChild(sw2); p2.appendChild(sr);
+    var cur = state.timerSound === false ? "off" : (state.timerSound || "hum");
+    var sel = el("select", "tutsel"); sel.setAttribute("aria-label", "Timer sound");
+    [["hum","Humming voices"],["voice","Spoken (\"Time for a break\")"],["off","Off"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.value = cur; sel.onchange = function () { state.timerSound = sel.value; save(); tb.disabled = sel.value === "off"; };
+    var tb = el("button", "ghost sm", "Play"); tb.disabled = cur === "off";
+    tb.onclick = function () { chime(true); setTimeout(function () { chime(false); }, 2600); };
+    sw2.appendChild(sel); sw2.appendChild(tb); sr.appendChild(sw2); p2.appendChild(sr);
     app.appendChild(p2);
 
     // display
