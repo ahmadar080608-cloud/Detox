@@ -1544,11 +1544,12 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var HID = state.navHidden || {}, PINS = (state.navPins || []).filter(function (id) { return byId[id] && !navOff(id); });
     var sb = el("button", "navsearch"); sb.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'; sb.appendChild(el("span", null, "Search")); sb.appendChild(el("kbd", null, "Ctrl K"));
     sb.onclick = openSearch; navEl.appendChild(sb);
-    if (pipDocOK) {
+    if (pipDocOK || pipVideoOK()) {
       var mb = el("button", "navsearch navmini"); mb.title = "A small حرص window that stays on top of your other apps";
       mb.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="12" y="12" width="7" height="6" rx="1"/></svg>';
-      mb.appendChild(el("span", null, miniOpen() ? "Mini حرص is open" : "Mini حرص"));
-      mb.onclick = function () { if (miniOpen()) { pip.win.close(); } else openMini(); };
+      var mOpen = pipDocOK ? miniOpen() : pipOpen();
+      mb.appendChild(el("span", null, mOpen ? "Mini حرص is open" : "Mini حرص"));
+      mb.onclick = function () { if (pipDocOK) { if (miniOpen()) pip.win.close(); else openMini(); } else togglePip(); };
       navEl.appendChild(mb);
     }
     if (PINS.length) { navEl.appendChild(el("div", "navlbl", "Pinned")); PINS.forEach(function (id) { var b = navBtn(byId[id], false); b.classList.add("pinned"); navEl.appendChild(b); }); navEl.appendChild(el("div", "navsep")); }
@@ -3299,8 +3300,15 @@ li.mrow2 .label{display:flex;flex-direction:column}
   }
   function blockNotice(toBreak){
     chime(toBreak);
-    try { if (document.hidden && typeof Notification !== "undefined" && Notification.permission === "granted")
-      new Notification(toBreak ? "Break time" : "Back to focus", { body: toBreak ? "Focus block done. Rest for " + state.breakMin + " min." : "Break's over. " + state.focusMin + " min of focus.", tag: "hirs-timer" }); } catch (e) {}
+    if (state.timerNotify === false) return;
+    try {
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+      if (!document.hidden && document.hasFocus()) return;   // you're looking at حرص already
+      var title = toBreak ? "Break time" : "Back to focus";
+      var opt = { body: toBreak ? "Focus block done. Rest for " + state.breakMin + " min." : "Break's over: " + state.focusMin + " min of focus. " + MINI_AYAH.en, tag: "hirs-timer", renotify: true, icon: "icon-512.png" };
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (r) { r.showNotification(title, opt); });
+      else new Notification(title, opt);
+    } catch (e) {}
   }
   function toggleTimer(){ audioUnlock(); if (timerId) stop(); else { endAt = Date.now() + remaining*1000; timerId = setInterval(tick, 250); } paintTimer(); }
   function skipTimer(){ stop(); if (mode === "focus") { mode = "break"; remaining = state.breakMin*60; } else { mode = "focus"; remaining = state.focusMin*60; } paintTimer(); }
@@ -3309,6 +3317,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   // Chrome/Edge on a computer: a small always-on-top window with real buttons (Document Picture-in-Picture).
   // iPhone/iPad Safari and others: a floating video of the timer; its play/pause button starts and pauses the timer.
   var pip = { win: null, video: null, canvas: null, draw: null };
+  var MINI_AYAH = { ar: "وَمَن يَتَّقِ ٱللَّهَ يَجْعَل لَّهُۥ مَخْرَجًا", en: "And whoever fears Allah – He will make for him a way out.", ref: "al-Ṭalāq 65:2" };
   var pipDocOK = "documentPictureInPicture" in window;
   function pipVideoOK(){ var v = document.createElement("video"); return !!(document.pictureInPictureEnabled || v.webkitSupportsPresentationMode) && !!HTMLCanvasElement.prototype.captureStream; }
   function pipSupported(){ return pipDocOK || pipVideoOK(); }
@@ -3351,14 +3360,23 @@ li.mrow2 .label{display:flex;flex-direction:column}
   }
   function videoPip(){
     if (!pip.video) {
-      var cv = pip.canvas = document.createElement("canvas"); cv.width = 480; cv.height = 270;
+      var cv = pip.canvas = document.createElement("canvas"); cv.width = 480; cv.height = 360;
       var x = cv.getContext("2d");
+      var fit = function (t, max) { while (t.length > 3 && x.measureText(t).width > max) t = t.slice(0, -2) + "…"; return t; };
       pip.draw = function () {
-        var c = pipColours(); x.fillStyle = c.bg; x.fillRect(0, 0, 480, 270);
-        x.fillStyle = "rgba(255,255,255,.85)"; x.textAlign = "center"; x.font = "700 20px Inter, system-ui, sans-serif";
-        x.fillText(pipLabel().toUpperCase() + (timerId ? "" : "  ·  PAUSED"), 240, 62);
-        x.fillStyle = "#fff"; x.font = "120px Lalezar, Inter, system-ui, sans-serif"; x.fillText(fmt(remaining), 240, 190);
-        var t1 = oneThing(); if (mode === "focus" && t1) { x.font = "600 20px Inter, system-ui, sans-serif"; x.fillStyle = "rgba(255,255,255,.85)"; var tx = t1.text; if (tx.length > 38) tx = tx.slice(0, 37) + "…"; x.fillText(tx, 240, 238); }
+        var c = pipColours(); x.fillStyle = c.bg; x.fillRect(0, 0, 480, 360); x.textAlign = "center";
+        x.fillStyle = "rgba(0,0,0,.18)"; x.fillRect(0, 0, 480, 92);
+        x.fillStyle = "#fff"; x.font = "30px Amiri, 'Geeza Pro', 'Noto Naskh Arabic', serif"; x.fillText(MINI_AYAH.ar, 240, 42);
+        x.fillStyle = "rgba(255,255,255,.8)"; x.font = "italic 15px Inter, system-ui, sans-serif"; x.fillText(fit(MINI_AYAH.en, 450), 240, 74);
+        x.fillStyle = "rgba(255,255,255,.85)"; x.font = "700 18px Inter, system-ui, sans-serif";
+        x.fillText(pipLabel().toUpperCase() + (timerId ? "" : "  ·  PAUSED"), 240, 128);
+        x.fillStyle = "#fff"; x.font = "104px Lalezar, Inter, system-ui, sans-serif"; x.fillText(fmt(remaining), 240, 232);
+        var line = "", nn = window.DetoxSchedule && DetoxSchedule.now ? DetoxSchedule.now() : null;
+        if (nn && nn.cur && nn.cur[0]) line = "Now: " + nn.cur[0].title + (nn.cur[0].left > 0 ? " · " + nn.cur[0].left + "m left" : "");
+        else if (nn && nn.next) line = "Next: " + nn.next.title + " at " + nn.next.startT;
+        var t1 = oneThing(); if (!line && mode === "focus" && t1) line = "Working on: " + t1.text;
+        if (line) { x.font = "600 19px Inter, system-ui, sans-serif"; x.fillStyle = "rgba(255,255,255,.9)"; x.fillText(fit(line, 440), 240, 300); }
+        if (nn && nn.cur && nn.cur[0] && nn.next) { x.font = "500 15px Inter, system-ui, sans-serif"; x.fillStyle = "rgba(255,255,255,.7)"; x.fillText(fit("Then " + nn.next.startT + " · " + nn.next.title, 440), 240, 330); }
       };
       pip.draw();
       var v = pip.video = document.createElement("video");
@@ -3371,8 +3389,9 @@ li.mrow2 .label{display:flex;flex-direction:column}
       v.addEventListener("pause", sync); v.addEventListener("play", sync);
       try { navigator.mediaSession.setActionHandler("play", function () { if (!timerId) toggleTimer(); v.play(); });
             navigator.mediaSession.setActionHandler("pause", function () { if (timerId) toggleTimer(); v.pause(); }); } catch (e) {}
-      v.addEventListener("leavepictureinpicture", function () { paintTimer(); });
-      v.addEventListener("webkitpresentationmodechanged", function () { paintTimer(); });
+      v.addEventListener("enterpictureinpicture", function () { renderNav(); });
+      v.addEventListener("leavepictureinpicture", function () { paintTimer(); renderNav(); });
+      v.addEventListener("webkitpresentationmodechanged", function () { paintTimer(); renderNav(); });
       setInterval(function () { if (pipOpen()) pip.draw(); }, 500);
     }
     var vv = pip.video; vv.play();
@@ -3397,12 +3416,13 @@ li.mrow2 .label{display:flex;flex-direction:column}
     if (pip.win) { pip.win.close(); pip.win = null; }
     documentPictureInPicture.requestWindow({ width: 340, height: 560 }).then(function (w) {
       pip.win = w; pip.kind = "app"; var d = w.document;
-      var lk = d.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Lalezar&display=swap"; d.head.appendChild(lk);
+      var lk = d.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Lalezar&family=Amiri:wght@400;700&display=swap"; d.head.appendChild(lk);
       var cs = getComputedStyle(document.documentElement), v = function (n, f) { return cs.getPropertyValue(n).trim() || f; };
       var st = d.createElement("style");
       st.textContent = ":root{--bg:" + v("--bg", "#f4f1ec") + ";--card:" + v("--card", "#fff") + ";--ink:" + v("--ink", "#1b1d1c") + ";--muted:" + v("--muted", "#777") + ";--line:" + v("--line", "#e4e0da") + ";--accent:" + v("--accent", "#e0603f") + "}" +
         "*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.35 Inter,system-ui,sans-serif;padding:10px;user-select:none}" +
         "svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
+        ".ayah{text-align:center;padding:10px 8px 9px;margin-bottom:8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.ayah .ar{font:700 22px/1.6 Amiri,'Noto Naskh Arabic','Geeza Pro',serif;color:var(--accent)}.ayah .en{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:2px}" +
         ".hd{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}.hd b{font-family:Lalezar,Inter,sans-serif;font-size:22px;color:var(--accent);font-weight:400}.hd span{font-size:12px;color:var(--muted);font-weight:600}" +
         ".card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}" +
         ".lbl{font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}" +
@@ -3440,6 +3460,8 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var I = function (svgEl) { var x = d.createElement("span"); x.style.display = "flex"; x.innerHTML = svgEl.outerHTML; return x; };
     var keep = b.scrollTop || d.documentElement.scrollTop;
     b.innerHTML = "";
+    var ay = E("div", "ayah"); var aa = E("div", "ar", MINI_AYAH.ar); aa.lang = "ar"; aa.dir = "rtl"; ay.appendChild(aa);
+    ay.appendChild(E("div", "en", MINI_AYAH.en + " (" + MINI_AYAH.ref + ")")); b.appendChild(ay);
     var hd = E("div", "hd"); hd.appendChild(E("b", null, "حرص")); hd.appendChild(E("span", null, now.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" }))); b.appendChild(hd);
 
     // timer
@@ -3598,6 +3620,20 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var tb = el("button", "ghost sm", "Play"); tb.disabled = cur === "off";
     tb.onclick = function () { chime(true); setTimeout(function () { chime(false); }, 2600); };
     sw2.appendChild(sel); sw2.appendChild(tb); sr.appendChild(sw2); p2.appendChild(sr);
+    var nr = el("div", "setrow"), np = typeof Notification === "undefined" ? "none" : Notification.permission, non = state.timerNotify !== false && np === "granted";
+    var nl = el("div", "sl"); nl.appendChild(el("b", null, "Notifications"));
+    nl.appendChild(el("span", null, np === "none" ? "This browser can't show notifications. On iPhone, add حرص to your Home Screen first (Share → Add to Home Screen), then open it from there." :
+      np === "denied" ? "Notifications are blocked for حرص. Allow them in your browser or iPhone settings, then come back." :
+      "A pop-up when a break starts and ends, if you're in another app or window."));
+    nr.appendChild(nl);
+    if (np !== "none" && np !== "denied") {
+      var ns = el("button", "switch" + (non ? " on" : "")); ns.setAttribute("role", "switch"); ns.setAttribute("aria-label", "Timer notifications"); ns.setAttribute("aria-checked", non ? "true" : "false");
+      ns.onclick = function () {
+        if (np !== "granted") { try { Notification.requestPermission().then(function (r) { state.timerNotify = r === "granted"; save(); render(); }); } catch (e) {} return; }
+        state.timerNotify = !non; save(); render(); };
+      nr.appendChild(ns);
+    }
+    p2.appendChild(nr);
     app.appendChild(p2);
 
     // display
