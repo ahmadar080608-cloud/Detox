@@ -3255,7 +3255,31 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var pb = document.getElementById("pipBtn"); if (pb) pb.textContent = pipOpen() ? "Close mini timer" : "Mini timer";
     document.getElementById("blocks").textContent = "Completed focus blocks today: " + state.blocksToday.count;
   }
-  function toggleTimer(){ if (timerId) stop(); else { endAt = Date.now() + remaining*1000; timerId = setInterval(tick, 250); } paintTimer(); }
+  // ---------- chime when a block ends (soft bells, made in the browser, no sound files) ----------
+  var actx = null;
+  function audioUnlock(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {} }
+  function chime(toBreak){
+    if (state.timerSound === false) return;
+    audioUnlock(); if (!actx) return;
+    var t0 = actx.currentTime + 0.05;
+    // going on a break: three notes stepping down; back to focus: three notes stepping up
+    var notes = toBreak ? [1318.5, 1046.5, 784] : [784, 1046.5, 1318.5];
+    notes.forEach(function (f, i) {
+      var t = t0 + i * 0.32;
+      [[f, 0.22], [f * 2.76, 0.05]].forEach(function (pt) {   // a bell: the note plus a quiet overtone
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = "sine"; o.frequency.value = pt[0];
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pt[1], t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+        o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 1.7);
+      });
+    });
+  }
+  function blockNotice(toBreak){
+    chime(toBreak);
+    try { if (document.hidden && typeof Notification !== "undefined" && Notification.permission === "granted")
+      new Notification(toBreak ? "Break time" : "Back to focus", { body: toBreak ? "Focus block done. Rest for " + state.breakMin + " min." : "Break's over. " + state.focusMin + " min of focus.", tag: "hirs-timer" }); } catch (e) {}
+  }
+  function toggleTimer(){ audioUnlock(); if (timerId) stop(); else { endAt = Date.now() + remaining*1000; timerId = setInterval(tick, 250); } paintTimer(); }
   function skipTimer(){ stop(); if (mode === "focus") { mode = "break"; remaining = state.breakMin*60; } else { mode = "focus"; remaining = state.focusMin*60; } paintTimer(); }
 
   // ---------- mini timer (picture-in-picture), like YouTube's little floating player ----------
@@ -3460,8 +3484,8 @@ li.mrow2 .label{display:flex;flex-direction:column}
     remaining = Math.max(0, Math.round((endAt - Date.now())/1000));
     if (remaining <= 0) {
       stop();
-      if (mode === "focus") { state.blocksToday.count += 1; logFocus(state.focusMin); save(); mode = "break"; remaining = state.breakMin*60; }
-      else { mode = "focus"; remaining = state.focusMin*60; }
+      if (mode === "focus") { state.blocksToday.count += 1; logFocus(state.focusMin); save(); mode = "break"; remaining = state.breakMin*60; blockNotice(true); }
+      else { mode = "focus"; remaining = state.focusMin*60; blockNotice(false); }
       try { if (navigator.vibrate) navigator.vibrate([200,100,200]); } catch (e) {}
       if (state.tab === "home") render();
     }
@@ -3541,6 +3565,14 @@ li.mrow2 .label{display:flex;flex-direction:column}
     }
     p2.appendChild(numRow("Focus length", "How long each focus block lasts", "focusMin", 5, 120));
     p2.appendChild(numRow("Break length", "Rest between blocks", "breakMin", 1, 60));
+    var sr = el("div", "setrow");
+    var sl = el("div", "sl"); sl.appendChild(el("b", null, "Sound")); sl.appendChild(el("span", null, "A soft chime when a break starts (notes going down) and when it's time to focus again (notes going up)")); sr.appendChild(sl);
+    var sw2 = el("div", "row");
+    var tb = el("button", "ghost sm", "Play"); tb.onclick = function () { var was = state.timerSound; state.timerSound = true; chime(true); setTimeout(function () { chime(false); state.timerSound = was; }, 1900); };
+    var ss = el("button", "switch" + (state.timerSound !== false ? " on" : "")); ss.setAttribute("role", "switch"); ss.setAttribute("aria-label", "Timer sound");
+    ss.setAttribute("aria-checked", state.timerSound !== false ? "true" : "false");
+    ss.onclick = function () { state.timerSound = state.timerSound === false; save(); render(); };
+    sw2.appendChild(tb); sw2.appendChild(ss); sr.appendChild(sw2); p2.appendChild(sr);
     app.appendChild(p2);
 
     // display
