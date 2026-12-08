@@ -3307,10 +3307,32 @@ li.mrow2 .label{display:flex;flex-direction:column}
     }
   }
   try { if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } } catch (e) {}
+  // "own": a sound file you choose from your device (kept on this device only, not synced)
+  var ownSnd = { buf: null, name: null, loaded: false };
+  function sndDB(){ return new Promise(function (ok, no) { try { var r = indexedDB.open("hirs-sounds", 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore("files"); }; r.onsuccess = function () { ok(r.result); }; r.onerror = no; } catch (e) { no(e); } }); }
+  function sndGet(){ return sndDB().then(function (db) { return new Promise(function (ok) { var q = db.transaction("files").objectStore("files").get("timer"); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }); }
+  function sndPut(rec){ return sndDB().then(function (db) { return new Promise(function (ok, no) { var tx = db.transaction("files", "readwrite"); tx.objectStore("files").put(rec, "timer"); tx.oncomplete = ok; tx.onerror = no; }); }); }
+  function ownLoad(){
+    if (ownSnd.loaded) return Promise.resolve(ownSnd);
+    return sndGet().then(function (rec) {
+      ownSnd.loaded = true; if (!rec) return ownSnd; ownSnd.name = rec.name; audioUnlock();
+      return rec.data.arrayBuffer().then(function (ab) { return new Promise(function (ok) { actx.decodeAudioData(ab, function (b) { ownSnd.buf = b; ok(ownSnd); }, function () { ok(ownSnd); }); }); });
+    }).catch(function () { ownSnd.loaded = true; return ownSnd; });
+  }
+  function playOwn(toBreak){
+    audioUnlock(); if (!actx) return;
+    ownLoad().then(function (o) {
+      if (!o.buf) { say(toBreak); return; }
+      var src = actx.createBufferSource(), g = actx.createGain(), t = actx.currentTime + 0.05, len = Math.min(o.buf.duration, state.ownSoundSec || 12);
+      src.buffer = o.buf; g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + Math.max(0, len - 2)); g.gain.linearRampToValueAtTime(0.0001, t + len);
+      src.connect(g); g.connect(actx.destination); src.start(t); src.stop(t + len + 0.05);
+    });
+  }
   function chime(toBreak){
     var k = state.timerSound;
     if (k === false || k === "off") return;
-    if (k === "hum") hum(toBreak); else if (k === "beep") beep(toBreak); else say(toBreak);
+    if (k === "hum") hum(toBreak); else if (k === "beep") beep(toBreak); else if (k === "own") playOwn(toBreak); else say(toBreak);
   }
   function blockNotice(toBreak){
     chime(toBreak);
@@ -3629,11 +3651,30 @@ li.mrow2 .label{display:flex;flex-direction:column}
     var sw2 = el("div", "row");
     var cur = state.timerSound === false ? "off" : (state.timerSound || "voice");
     var sel = el("select", "tutsel"); sel.setAttribute("aria-label", "Timer sound");
-    [["voice","Spoken (\"Time for a break\")"],["beep","Soft beep"],["hum","Humming voices"],["off","Off"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
-    sel.value = cur; sel.onchange = function () { state.timerSound = sel.value; save(); tb.disabled = sel.value === "off"; };
+    [["voice","Spoken (\"Time for a break\")"],["beep","Soft beep"],["hum","Humming voices"],["own","My own sound file"],["off","Off"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
+    sel.value = cur; sel.onchange = function () { state.timerSound = sel.value; save(); render(); };
     var tb = el("button", "ghost sm", "Play"); tb.disabled = cur === "off";
     tb.onclick = function () { chime(true); setTimeout(function () { chime(false); }, 2600); };
     sw2.appendChild(sel); sw2.appendChild(tb); sr.appendChild(sw2); p2.appendChild(sr);
+    if (cur === "own") {
+      var orow = el("div", "setrow"), ol = el("div", "sl");
+      ol.appendChild(el("b", null, "Your sound file"));
+      var oname = el("span", null, "Loading…"); ol.appendChild(oname); orow.appendChild(ol);
+      ownLoad().then(function (o) { oname.textContent = o.name ? o.name + " · plays the first " + (state.ownSoundSec || 12) + " seconds, then fades out. Kept on this device only." : "Choose an audio file from your device (MP3, M4A or WAV). It's kept on this device only."; });
+      var ow = el("div", "row");
+      var fi = el("input"); fi.type = "file"; fi.accept = "audio/*,.mp3,.m4a,.wav,.aac"; fi.style.display = "none";
+      fi.onchange = function () {
+        var f = fi.files && fi.files[0]; if (!f) return;
+        if (f.size > 15 * 1024 * 1024) { alertMsg("That file is over 15 MB. Trim it to a short clip first."); return; }
+        sndPut({ name: f.name, data: f }).then(function () { ownSnd = { buf: null, name: null, loaded: false }; return ownLoad(); })
+          .then(function (o) { if (!o.buf) alertMsg("Couldn't read that file. Try an MP3 or M4A."); render(); }, function () { alertMsg("Couldn't save that file on this device."); });
+      };
+      var fb = el("button", "ghost sm", "Choose file"); fb.onclick = function () { fi.click(); };
+      var secs = el("select", "tutsel"); secs.setAttribute("aria-label", "How long to play");
+      [5, 8, 12, 20, 30].forEach(function (n) { var op = el("option", null, n + " sec"); op.value = n; secs.appendChild(op); });
+      secs.value = state.ownSoundSec || 12; secs.onchange = function () { state.ownSoundSec = +secs.value; save(); render(); };
+      ow.appendChild(fi); ow.appendChild(fb); ow.appendChild(secs); orow.appendChild(ow); p2.appendChild(orow);
+    }
     var nr = el("div", "setrow"), np = typeof Notification === "undefined" ? "none" : Notification.permission, non = state.timerNotify !== false && np === "granted";
     var nl = el("div", "sl"); nl.appendChild(el("b", null, "Notifications"));
     nl.appendChild(el("span", null, np === "none" ? "This browser can't show notifications. On iPhone, add حرص to your Home Screen first (Share → Add to Home Screen), then open it from there." :
