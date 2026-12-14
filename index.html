@@ -1072,6 +1072,12 @@ li.mrow2{gap:12px}
 .fplanchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .fpchip{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:inherit;cursor:pointer}
 .fpchip.on{background:#3f9a78;border-color:#3f9a78;color:#fff}
+.baqlist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.baqrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--bg);border:1.5px solid transparent}
+.baqrow.today{border-color:#3f9a78}.baqrow.done .baqt b{text-decoration:line-through;color:var(--muted)}
+.baqt{flex:1;min-width:0;display:flex;flex-direction:column}.baqt small{color:var(--muted);font-size:12px}
+.baqck{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;padding:0;flex:none}
+.baqck svg{width:15px;height:15px}.baqrow.done .baqck{background:#3f9a78;border-color:#3f9a78}
 .fday.future{opacity:.85}
 .fkey{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:10px 0 4px}
 .fkey span{display:flex;align-items:center;gap:5px}
@@ -1776,7 +1782,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   var RT_DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var RT_TO = [
     ["adhkar:morning","Morning adhkar"],["adhkar:evening","Evening adhkar"],["adhkar:sleep","Adhkar before sleep"],["adhkar:salah","Adhkar after ṣalāh"],
-    ["quran","Qur'an"],["quran#q-rev","Qur'an revision"],["quran#q-mem","Qur'an memorisation"],["quran#q-read","Qur'an reading"],["quran#q-goals","Qur'an goals"],
+    ["quran","Qur'an"],["quran#q-rev","Qur'an revision"],["quran#q-mem","Qur'an memorisation"],["quran#q-read","Qur'an reading"],["quran#q-baq","Sūrat al-Baqarah plan"],["quran#q-goals","Qur'an goals"],
     ["tools#tl-muh","Weekly muḥāsabah"],["tools#tl-sleep","Sleep log"],["tools#tl-screen","Phone detox"],["tools#tl-fast","Fasting"],["tools#tl-sunnah","Sunnah prayers"],["tools","Focus timer"],
     ["goals:week","This week's goals (every section)"],["goals:month","This month's goals (every section)"],["goals:year","This year's goals (every section)"],["weekgoals","Goals page"],["tools#tl-focus","Focus stats"],["naseeha:add","Add a khuṭbah"],["schedule","Schedule"],["todo","To-do"],["university#UNIGOALS","University goals"],["lectures","Lectures"],["hadith","Hadith"],["arabic","Arabic"],
     ["naseeha","Naṣīḥah & Khuṭbahs"],["fitness","Fitness"],["finance","Finance"],["tutoring","Tutoring"],["ambitions","Life ambitions"]
@@ -2556,8 +2562,85 @@ li.mrow2 .label{display:flex;flex-direction:column}
   q.tad = Array.isArray(q.tad) ? q.tad : [];
   q.tadTarget = q.tadTarget || 3;   // reflections per week
   q.memOrder = q.memOrder || "start";
+  q.baq = q.baq || { days:0, start:"", done:{}, times:0, log:[] };   // Sūrat al-Baqarah reading plan
 
   function dkey(d){ return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2); }
+
+  // ---------- Sūrat al-Baqarah reading plan ----------
+  // first ayah on each page of al-Baqarah in the 604-page Madinah muṣḥaf (pages 2–49)
+  var BAQ_PG = [1,6,17,25,30,38,49,58,62,70,77,84,89,94,102,106,113,120,127,135,142,146,154,164,170,177,182,187,191,197,203,211,216,220,225,231,234,238,246,249,253,257,260,265,270,275,282,283];
+  var BAQ_PLANS = [[1,"1 day"],[3,"3 days"],[7,"1 week"],[14,"2 weeks"],[30,"1 month"]];
+  function baqPos(a){   // how far through the 48 pages ayah a starts (0–48)
+    for (var i = BAQ_PG.length - 1; i >= 0; i--) if (a >= BAQ_PG[i]) { var nx = i + 1 < BAQ_PG.length ? BAQ_PG[i+1] : 287; return i + (a - BAQ_PG[i]) / (nx - BAQ_PG[i]); }
+    return 0;
+  }
+  function baqParts(n){   // n roughly equal portions, split at ayah boundaries, with their muṣḥaf pages
+    var starts = [1], a = 1;
+    for (var i = 1; i < n; i++) { var target = 48 * i / n; while (a < 286 && baqPos(a) < target - 1e-9) a++; if (a <= starts[starts.length-1]) a = starts[starts.length-1] + 1; starts.push(Math.min(a, 286)); }
+    return starts.map(function (st, i) {
+      var en = i + 1 < starts.length ? starts[i+1] - 1 : 286;
+      var pgOf = function (x) { return 2 + Math.floor(baqPos(x) + 1e-9); };
+      return { from: st, to: en, p1: pgOf(st), p2: Math.min(49, pgOf(en)) };
+    });
+  }
+  function baqDayIdx(b){ if (!b.start) return 0; var d0 = new Date(b.start + "T12:00"), d1 = new Date(dkey(new Date()) + "T12:00"); return Math.max(0, Math.round((d1 - d0) / 86400000)); }
+  function baqPanel(){
+    var b = q.baq, P = el("div", "panel"); P.id = "q-baq";
+    P.appendChild(el("h2", null, "Sūrat al-Baqarah"));
+    var vir = el("p", "meta");
+    vir.textContent = "The Prophet ﷺ said not to make our houses like graves, because Shayṭān flees from the house in which Sūrat al-Baqarah is recited (Muslim 780). He also said that taking it is a blessing, leaving it is a regret, and the magicians cannot face it (Muslim 804).";
+    P.appendChild(vir);
+    var pick = el("div", "fplanchips");
+    BAQ_PLANS.forEach(function (pl) {
+      var c = el("button", "fpchip" + (b.days === pl[0] ? " on" : ""), pl[1]);
+      c.onclick = function () {
+        if (b.days === pl[0]) return;
+        if (b.days && Object.keys(b.done).length && !confirm("Start a new " + pl[1] + " plan? Your ticks on the current plan will be cleared.")) return;
+        b.days = pl[0]; b.start = dkey(new Date()); b.done = {}; save(); render(); scrollTo_("q-baq");
+      };
+      pick.appendChild(c);
+    });
+    P.appendChild(el("p", "meta", b.days ? "Your plan:" : "Choose how long you want to take to read the whole sūrah (286 ayat, about 48 pages):"));
+    P.appendChild(pick);
+    if (b.days) {
+      var parts = baqParts(b.days), di = baqDayIdx(b), nDone = parts.filter(function (x, i) { return b.done[i]; }).length;
+      var todayI = Math.min(di, parts.length - 1);
+      var top = el("div", "row"); top.style.justifyContent = "space-between"; top.style.marginTop = "6px";
+      var bn = el("div", "bignum", nDone + "/" + parts.length); bn.appendChild(el("small", null, " portions read" + (b.times ? " · read in full " + b.times + (b.times === 1 ? " time" : " times") : "")));
+      top.appendChild(bn); P.appendChild(top); P.appendChild(barEl(nDone / parts.length));
+      var behind = parts.filter(function (x, i) { return i < todayI && !b.done[i]; }).length;
+      if (di >= parts.length && nDone < parts.length) P.appendChild(el("p", "meta", "Your plan's days are up. Finish the portions left, or pick a plan above to start again."));
+      else if (behind) P.appendChild(el("p", "meta", behind + (behind === 1 ? " portion" : " portions") + " from earlier days still to read. You can catch up at your own pace."));
+      var list = el("div", "baqlist"), showAll = q.collapsed.baqAll;
+      parts.forEach(function (x, i) {
+        var isToday = i === todayI && di < parts.length, d = b.done[i];
+        if (!showAll && parts.length > 7 && !isToday && !(i === todayI + 1) && !(i < todayI && !d)) return;
+        var r = el("div", "baqrow" + (d ? " done" : "") + (isToday ? " today" : ""));
+        var ck = el("button", "baqck"); ck.setAttribute("aria-label", (d ? "Untick" : "Tick") + " portion " + (i + 1));
+        if (d) ck.appendChild(icon("check"));
+        ck.onclick = function () {
+          if (b.done[i]) delete b.done[i]; else b.done[i] = 1;
+          if (Object.keys(b.done).length === parts.length) { b.times = (b.times || 0) + 1; b.log = (b.log || []).concat([dkey(new Date())]); alertMsg("You've read the whole of Sūrat al-Baqarah, mā shāʾ Allāh! May Allah accept it. Pick a plan to start again."); b.days = 0; b.done = {}; }
+          save(); render(); scrollTo_("q-baq");
+        };
+        var tx = el("div", "baqt");
+        var lab = parts.length === 1 ? "Whole sūrah" : (b.days <= 3 || b.days === parts.length ? "Day " + (i + 1) : "Part " + (i + 1));
+        var start = new Date(b.start + "T12:00"); start.setDate(start.getDate() + i);
+        tx.appendChild(el("b", null, lab + (isToday ? " · today" : "") + " — ayat " + x.from + "–" + x.to));
+        tx.appendChild(el("small", null, (x.p1 === x.p2 ? "Page " + x.p1 : "Pages " + x.p1 + "–" + x.p2) + " · " + start.toLocaleDateString(undefined, { weekday:"short", day:"numeric", month:"short" })));
+        var op = el("a", "ghost sm", "Open"); op.href = "https://quran.com/2/" + x.from + "-" + x.to; op.target = "_blank"; op.rel = "noopener"; op.title = "Read on Quran.com";
+        r.appendChild(ck); r.appendChild(tx); r.appendChild(op); list.appendChild(r);
+      });
+      P.appendChild(list);
+      if (parts.length > 7) { var sa = el("button", "ghost sm", showAll ? "Show less" : "Show all " + parts.length + " portions"); sa.style.marginTop = "8px";
+        sa.onclick = function () { q.collapsed.baqAll = !showAll; save(); render(); scrollTo_("q-baq"); }; P.appendChild(sa); }
+      var stop = el("button", "ghost sm", "Stop plan"); stop.style.marginTop = "8px"; stop.style.marginLeft = "6px";
+      stop.onclick = function () { if (!confirm("Stop this plan and clear its ticks?")) return; b.days = 0; b.done = {}; save(); render(); scrollTo_("q-baq"); };
+      P.appendChild(stop);
+    } else if (b.times) P.appendChild(el("p", "meta", "Read in full " + b.times + (b.times === 1 ? " time" : " times") + " so far, mā shāʾ Allāh."));
+    P.appendChild(el("p", "meta", "Pages follow the 604-page Madinah muṣḥaf. Portions are split at ayah breaks, so they're close to equal rather than exact."));
+    return P;
+  }
   function weekStart(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); var wd = (x.getDay()+6)%7; x.setDate(x.getDate()-wd); return x; }
   function weekDays(start){ var a = []; for (var i=0;i<7;i++){ var x = new Date(start); x.setDate(start.getDate()+i); a.push(x); } return a; }
   function revWeek(start){ return weekDays(start).reduce(function (s,d) { return s + (q.rev[dkey(d)] || 0); }, 0); }
@@ -2988,6 +3071,9 @@ li.mrow2 .label{display:flex;flex-direction:column}
     }
     app.appendChild(pd);
 
+    // ---- Sūrat al-Baqarah plan ----
+    app.appendChild(baqPanel());
+
     // ---- tadabbur ----
     var pt = el("div", "panel"); pt.id = "q-tad";
     pt.appendChild(el("h2", null, "Tadabbur"));
@@ -3028,7 +3114,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     }
     app.appendChild(pt);
 
-    ["q-goals","q-mem","q-rev","q-read","q-tad"].forEach(makeCollapsible);
+    ["q-goals","q-mem","q-rev","q-read","q-baq","q-tad"].forEach(makeCollapsible);
   }
 
   function makeCollapsible(id){
