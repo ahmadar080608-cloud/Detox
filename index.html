@@ -628,6 +628,54 @@ select.rton{max-width:190px}
 .oneinp{min-width:260px;flex:1}
 .onesec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin:-4px 0 10px}
 .onedone{margin:10px 0 0;opacity:.8;font-size:14px}
+.msvg{display:inline-flex}.msvg svg{width:20px;height:20px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.mhead h2{margin:0}
+.cta.sm{padding:7px 14px;font-size:13px;display:inline-flex;align-items:center;gap:4px}.cta.sm .msvg svg{width:16px;height:16px}
+.mstrip{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x mandatory}
+.mcard{flex:none;width:150px;height:200px;border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line);background:var(--hdr);color:#fff;cursor:pointer;padding:0;scroll-snap-align:start;font:inherit}
+.mcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mcard .mcic{position:absolute;top:50%;left:50%;transform:translate(-50%,-70%);opacity:.6}.mcard .mcic svg{width:34px;height:34px}
+.mcard .mct{position:absolute;left:0;right:0;bottom:0;padding:24px 10px 10px;font-size:13px;font-weight:700;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.75));line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mcard.away{opacity:.5}
+.mcard.madd{background:var(--bg);color:var(--muted);border:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:13px}
+.mcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 12px;font-size:14px}.mcrumbs span{color:var(--muted)}
+.mfolders{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.mfolder{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:inherit;cursor:pointer;text-align:left;font:inherit}
+.mfolder .msvg{color:var(--accent)}.mfolder .msvg svg{width:28px;height:28px}.mfolder b{display:block}.mfolder small{color:var(--muted)}
+.mfolder:hover,.mrow:hover{border-color:var(--accent)}
+.mcont{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;border:0;background:var(--accent);color:#fff;cursor:pointer;margin-bottom:12px;text-align:left;font:inherit}
+.mcont small{display:block;opacity:.85;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.mlist{display:flex;flex-direction:column;gap:8px;width:100%}.mlist .mrow{width:100%;box-sizing:border-box}
+.mrow{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.mrow.playing{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.mrow.done .mtx b{color:var(--muted)}
+.mth{flex:none;width:64px;height:44px;border-radius:10px;background:var(--card);display:grid;place-items:center;overflow:hidden;position:relative;color:var(--muted)}
+.mth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mtx{flex:1;min-width:0}.mtx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtx small{color:var(--muted);font-size:12px}.mtx input{width:100%}
+.mpbar2{height:4px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden}.mpbar2 i{display:block;height:100%;background:var(--accent)}
+.mpb{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+.mpb:hover{background:var(--line)}.mpb.mpmain{background:var(--accent);color:#fff}.mpb.mpmain.sm{width:34px;height:34px}.mpb.mpmain .msvg svg{width:18px;height:18px}
+.mpspeed{font-weight:800;font-size:12px;width:auto;padding:0 8px;border-radius:999px}
+.madds{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.madds button{display:inline-flex;align-items:center;gap:6px}
+.mform{display:flex;flex-direction:column;gap:8px;margin-top:10px}.mchk{display:flex;align-items:center;gap:6px;font-size:14px}
+.mmenu{position:fixed;z-index:9999;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column;min-width:200px}
+.mmenu button{background:none;border:0;color:inherit;font:inherit;font-size:14px;text-align:left;padding:9px 12px;border-radius:9px;cursor:pointer}.mmenu button:hover{background:var(--bg)}
+.mplayer{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9000;width:min(760px,calc(100% - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.3);overflow:hidden}
+.mpbar{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.mpart{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none}
+.mpinfo{flex:1;min-width:0}.mpinfo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpinfo small{color:var(--muted);font-size:12px}
+.mpprog{width:100%;margin:4px 0 0;accent-color:var(--accent);height:14px}
+.mpctr{display:flex;align-items:center;gap:2px}
+.mvwrap{background:#000}.mvwrap video{display:block;width:100%;max-height:min(56vh,420px)}
+body.mp-on #app{padding-bottom:110px}body.mp-on .mplayer.mvideo ~ *{}
+@media (min-width:900px){.mplayer{left:calc(50% + 125px);width:min(760px,calc(100% - 290px))}}
+@media (max-width:899px){.mplayer{bottom:calc(72px + env(safe-area-inset-bottom))}}
+@media (max-width:640px){.mpctr .mpb:not(.mpmain):not(:last-child):not(.mpspeed){display:none}.mpart{display:none}}
+.mov{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.movbox{background:var(--card);color:var(--ink);border-radius:20px;padding:14px;width:min(900px,100%);max-height:100%;overflow:auto;position:relative}
+.movhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.movfr{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.movimg{padding:0;width:auto;background:none}.movimg img{display:block;max-width:100%;max-height:90vh;border-radius:16px}.movx{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.5);color:#fff}
+.mmove{width:min(420px,100%);display:flex;flex-direction:column;gap:8px}
 .motiv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:22px;padding:14px 18px;margin:0 0 16px}
 .motiv .mlbl{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .motiv .mtxt{font-size:19px;font-weight:700;line-height:1.35}
@@ -1377,6 +1425,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
 (function () {
   // ---------- icons (line icons, Lucide-style) ----------
   var P = {
+    media:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/>',
     home:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
     islamic:'<path d="M20 14.5A8 8 0 1 1 11.5 4a6.5 6.5 0 0 0 8.5 10.5z"/><path d="M17 3.5l.7 1.6 1.8.2-1.3 1.2.4 1.8-1.6-.9-1.6.9.4-1.8-1.3-1.2 1.8-.2z"/>',
     quran:'<path d="M2 5.5C4.5 4 7.5 4 12 6c4.5-2 7.5-2 10-.5V19c-2.5-1.5-5.5-1.5-10 .5-4.5-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/>',
@@ -1449,6 +1498,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     { id:"logic",      name:"Language & Logic", icon:"logic",      group:"islamic", parent:"studies", ar:"اللُّغَةُ وَالمَنْطِقُ", sub:"Naḥw, ṣarf, balāghah & manṭiq", bg:"منطق", color:"--c3" },
     { id:"arabic",     name:"Arabic",          icon:"arabic",     group:"islamic", parent:"islamic", ar:"اللُّغَةُ العَرَبِيَّةُ", sub:"Vocabulary & grammar", bg:"عربي", color:"--c4" },
     { id:"adhkar",     name:"Adhkar",          icon:"adhkar",     group:"islamic", parent:"islamic", ar:"الأَذْكَارُ", sub:"Morning, evening, after ṣalāh & before sleep", bg:"ذكر", color:"--c4" },
+    { id:"media",      name:"Listen & Watch",  icon:"media",      group:"islamic", parent:"islamic", ar:"المَكْتَبَةُ", sub:"Your own recitations, lectures, series & boosts: no YouTube feed", bg:"استماع", color:"--c6" },
     { id:"naseeha",    name:"Naṣīḥah & Khuṭbahs", icon:"naseeha", group:"islamic", parent:"islamic", ar:"النَّصِيحَةُ وَالخُطَبُ", sub:"Reminders you heard, and whether you acted on them", bg:"نصيحة", color:"--c5" },
     { id:"isoc",       name:"ISOC",            icon:"isoc",       group:"islamic", parent:"islamic", ar:"الجَمْعِيَّةُ الإِسْلَامِيَّةُ", sub:"Islamic Society: events & ideas", bg:"جمعية", color:"--c6" },
     { id:"dawah",      name:"Da‘wah",          icon:"dawah",      group:"islamic", parent:"isoc", ar:"الدَّعْوَةُ", sub:"Talks, leaflets & resources", bg:"دعوة", color:"--c3" },
@@ -1469,7 +1519,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   var byId = {}; PAGES.forEach(function (p) { byId[p.id] = p; });
   byId.weekgoals = { id:"weekgoals", name:"Goals", icon:"target", group:null, color:"--c2", bg:"أهداف" };   // opened from the Sunday routine (not in the sidebar)
   var SCIENCES = ["aqeedah","fiqh","tazkiyah","tafsir","hadith","seerah","logic"];
-  var ISLAMIC_SUBS = ["quran","adhkar","studies","arabic","naseeha","isoc"];
+  var ISLAMIC_SUBS = ["quran","adhkar","media","studies","arabic","naseeha","isoc"];
   var STUDY_SUBS = SCIENCES;
   var UNI_SUBS = ["lectures","tutorials","seminars"], WORK_SUBS = ["business","tutoring","finance"];
   var NAV_GROUPS = { university:UNI_SUBS, work:WORK_SUBS };
@@ -2097,6 +2147,332 @@ li.mrow2 .label{display:flex;flex-direction:column}
     app.appendChild(grid);
     var bk = el("button", "ghost", "← Back to Overview"); bk.onclick = function () { go("home"); }; app.appendChild(bk);
   }
+
+  // =====================================================================================
+  // Listen & Watch: your own audio and video, in folders, with a player that keeps going
+  // while you use the rest of the app. Files stay on the device they were added on
+  // (IndexedDB); the list of folders and items, links and where you got up to are synced.
+  // =====================================================================================
+  var MI = '<svg viewBox="0 0 24 24" class="ic">';
+  var MSVG = { play: MI + '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>', pause: MI + '<path d="M8 5v14M16 5v14" stroke-width="3"/></svg>',
+    back: MI + '<path d="M11 7l-5 5 5 5M6 12h12"/></svg>', fwd: MI + '<path d="M13 7l5 5-5 5M18 12H6"/></svg>',
+    r15: MI + '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>', f30: MI + '<path d="M20 12a8 8 0 1 1-3-6.2M20 4v4h-4"/></svg>',
+    next: MI + '<path d="M6 5.5v13l9-6.5zM18 5v14" fill="none"/></svg>', close: MI + '<path d="M6 6l12 12M18 6L6 18"/></svg>',
+    audio: MI + '<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    video: MI + '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>',
+    image: MI + '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+    link: MI + '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+    folder: MI + '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    bolt: MI + '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>', dots: MI + '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>' };
+  function mSvg(k){ var d = el("span", "msvg"); d.innerHTML = MSVG[k]; return d; }
+  function M(){ var m = state.media = state.media || {}; m.folders = m.folders || []; m.items = m.items || []; if (m.cur === undefined) m.cur = null; return m; }
+  function mFmt(t){ t = Math.max(0, Math.round(t || 0)); var h = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = t % 60; return (h ? h + ":" + ("0" + mm).slice(-2) : mm) + ":" + ("0" + ss).slice(-2); }
+  function mSize(b){ return b > 1e9 ? (b / 1e9).toFixed(1) + " GB" : b > 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB"; }
+  function ytId(u){ var m = /(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : null; }
+  function mKind(f){ var t = f.type || "", n = (f.name || "").toLowerCase(); return /^video/.test(t) || /\.(mp4|mov|m4v|webm)$/.test(n) ? "video" : /^image/.test(t) || /\.(jpe?g|png|gif|webp|heic)$/.test(n) ? "image" : "audio"; }
+  var mLocal = {};   // which items have their file on this device
+  function mScan(){ return fdb().then(function (db) { return new Promise(function (ok) { var rq = db.transaction("files").objectStore("files").getAllKeys();
+    rq.onsuccess = function () { mLocal = {}; (rq.result || []).forEach(function (k) { if (/^m:/.test(k)) mLocal[k.slice(2)] = 1; }); ok(); }; rq.onerror = function () { ok(); }; }); }).catch(function () {}); }
+  var mScanned = false;
+  function mDel(id){ return fdb().then(function (db) { var tx = db.transaction("files", "readwrite"), st = tx.objectStore("files"); ["m:", "th:", "cv:"].forEach(function (p) { st.delete(p + id); }); }).catch(function () {}); }
+  var mThumbs = {};   // object URLs for thumbnails and covers, made once per session
+  function mThumb(id, img){
+    if (mThumbs[id]) { img.src = mThumbs[id]; img.style.display = ""; return; }
+    fGet("cv:" + id).then(function (r) { return r || fGet("th:" + id); }).then(function (r) { if (r && r.blob) { mThumbs[id] = URL.createObjectURL(r.blob); img.src = mThumbs[id]; img.style.display = ""; } }).catch(function () {});
+  }
+  function makeThumb(file, kind){   // a small picture for a video (frame at 1s) or an image
+    return new Promise(function (ok) {
+      var url = URL.createObjectURL(file), done = function (b) { URL.revokeObjectURL(url); ok(b || null); };
+      var draw = function (src, w, h) { var sc = Math.min(1, 360 / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+        try { c.getContext("2d").drawImage(src, 0, 0, c.width, c.height); c.toBlob(function (b) { done(b); }, "image/jpeg", 0.75); } catch (e) { done(null); } };
+      if (kind === "image") { var im = new Image(); im.onload = function () { draw(im, im.naturalWidth, im.naturalHeight); }; im.onerror = function () { done(null); }; im.src = url; return; }
+      var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+      var t0 = setTimeout(function () { done(null); }, 8000);
+      v.onloadedmetadata = function () { try { v.currentTime = Math.min(1, (v.duration || 2) / 3); } catch (e) {} };
+      v.onseeked = function () { clearTimeout(t0); draw(v, v.videoWidth, v.videoHeight); };
+      v.onerror = function () { clearTimeout(t0); done(null); };
+    });
+  }
+  function mDuration(file, kind){ return new Promise(function (ok) { if (kind === "image") return ok(0); var u = URL.createObjectURL(file), a = document.createElement(kind === "video" ? "video" : "audio");
+    a.preload = "metadata"; a.onloadedmetadata = function () { var d = a.duration; URL.revokeObjectURL(u); ok(isFinite(d) ? d : 0); }; a.onerror = function () { URL.revokeObjectURL(u); ok(0); }; a.src = u; setTimeout(function () { ok(0); }, 6000); }); }
+  function mAddFiles(files, folder, boost){
+    var m = M(), list = Array.prototype.slice.call(files || []); if (!list.length) return;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    var n = 0; alertMsg("Adding " + list.length + (list.length === 1 ? " file…" : " files…"));
+    list.reduce(function (pr, f) { return pr.then(function () {
+      var kind = mKind(f), it = { id: uid(), folder: folder || null, title: f.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " "), kind: kind, size: f.size, added: Date.now(), pos: 0 };
+      if (boost) it.boost = 1;
+      return fPut({ id: "m:" + it.id, blob: f, name: f.name, type: f.type }).then(function () {
+        mLocal[it.id] = 1;
+        return Promise.all([mDuration(f, kind), kind === "audio" ? null : makeThumb(f, kind)]).then(function (r) {
+          it.dur = Math.round(r[0] || 0); if (r[1]) return fPut({ id: "th:" + it.id, blob: r[1] });
+        });
+      }).then(function () { m.items.push(it); n++; });
+    }); }, Promise.resolve()).then(function () { save(); render(); alertMsg("Added " + n + (n === 1 ? " file" : " files") + "."); },
+      function (e) { save(); render(); alertMsg("Couldn't save every file. Your device may be out of space."); });
+  }
+  function mFolderPath(fid){ var m = M(), out = []; var f = m.folders.filter(function (x) { return x.id === fid; })[0]; while (f) { out.unshift(f); var pid = f.parent; f = m.folders.filter(function (x) { return x.id === pid; })[0]; } return out; }
+  function mInFolder(fid){ var m = M(); return { folders: m.folders.filter(function (f) { return (f.parent || null) === fid; }), items: m.items.filter(function (i) { return (i.folder || null) === fid; }) }; }
+  function mCountDeep(fid){ var c = mInFolder(fid), n = c.items.length; c.folders.forEach(function (f) { n += mCountDeep(f.id); }); return n; }
+
+  // ---------- the player (lives outside the page, so it keeps playing when you move around the app) ----------
+  var MP = { el: null, media: null, item: null, list: [], saveT: 0, url: null, rate: 1 };
+  function mSavePos(force){
+    var it = MP.item, md = MP.media; if (!it || !md || !isFinite(md.currentTime)) return;
+    it.pos = Math.floor(md.currentTime); if (md.duration && isFinite(md.duration)) { it.dur = Math.round(md.duration); if (md.currentTime > md.duration - 10) { it.pos = 0; it.done = 1; } }
+    it.last = Date.now();
+    if (force || Date.now() - MP.saveT > 30000) { MP.saveT = Date.now(); save(); }
+  }
+  function mClose(){
+    mSavePos(true);
+    if (MP.media) { try { MP.media.pause(); } catch (e) {} }
+    if (MP.url) URL.revokeObjectURL(MP.url);
+    if (MP.el) MP.el.remove();
+    MP.el = MP.media = MP.item = MP.url = null; document.body.classList.remove("mp-on");
+    if (state.tab === "media") render();
+  }
+  function mPlay(it, list){
+    if (it.kind === "link") { mOpenLink(it); return; }
+    if (it.kind === "image") { mShowImage(it); return; }
+    if (!mLocal[it.id]) { alertMsg("This file was added on another device. Add it here too to play it."); return; }
+    if (MP.item) { mSavePos(true); if (MP.media) MP.media.pause(); if (MP.url) URL.revokeObjectURL(MP.url); if (MP.el) MP.el.remove(); }
+    MP.item = it; MP.list = list || [it];
+    fGet("m:" + it.id).then(function (rec) {
+      if (!rec || !rec.blob) { alertMsg("Couldn't find this file on this device."); return; }
+      MP.url = URL.createObjectURL(rec.blob);
+      var video = it.kind === "video";
+      var box = MP.el = el("div", "mplayer" + (video ? " mvideo" : ""));
+      var md = MP.media = document.createElement(video ? "video" : "audio");
+      md.src = MP.url; md.preload = "auto"; md.playsInline = true; md.setAttribute("playsinline", ""); if (video) md.controls = true;
+      md.playbackRate = MP.rate;
+      md.addEventListener("loadedmetadata", function () { if (it.pos && it.pos < md.duration - 5) md.currentTime = it.pos; md.playbackRate = MP.rate; md.play().catch(function () {}); });
+      md.addEventListener("timeupdate", function () { paintMP(); mSavePos(false); });
+      md.addEventListener("play", paintMP); md.addEventListener("pause", function () { paintMP(); mSavePos(true); });
+      md.addEventListener("ended", function () { it.done = 1; it.pos = 0; save(); var i = MP.list.indexOf(it), nx = MP.list[i + 1];
+        if (nx && nx.kind !== "link" && nx.kind !== "image" && mLocal[nx.id]) mPlay(nx, MP.list); else paintMP(); });
+      if (video) { var vw = el("div", "mvwrap"); vw.appendChild(md); box.appendChild(vw); } else box.appendChild(md);
+      var bar = el("div", "mpbar");
+      var art = el("img", "mpart"); art.alt = ""; art.style.display = "none"; mThumb(it.id, art); bar.appendChild(art);
+      var info = el("div", "mpinfo"); info.appendChild(el("b", null, it.title));
+      var fp = mFolderPath(it.folder); info.appendChild(el("small", "mptime", (fp.length ? fp.map(function (f) { return f.name; }).join(" › ") + " · " : "") + "0:00"));
+      var prog = el("input", "mpprog"); prog.type = "range"; prog.min = 0; prog.max = 1000; prog.value = 0; prog.setAttribute("aria-label", "Position");
+      prog.oninput = function () { if (md.duration) md.currentTime = md.duration * prog.value / 1000; };
+      info.appendChild(prog); bar.appendChild(info);
+      var ctr = el("div", "mpctr");
+      var b15 = el("button", "mpb"); b15.title = "Back 15 seconds"; b15.appendChild(mSvg("r15")); b15.onclick = function () { md.currentTime = Math.max(0, md.currentTime - 15); };
+      var pp = el("button", "mpb mpmain"); pp.title = "Play / pause"; pp.onclick = function () { if (md.paused) md.play(); else md.pause(); };
+      var f30 = el("button", "mpb"); f30.title = "Forward 30 seconds"; f30.appendChild(mSvg("f30")); f30.onclick = function () { md.currentTime = Math.min(md.duration || 1e9, md.currentTime + 30); };
+      var sp = el("button", "mpb mpspeed"); sp.title = "Speed"; sp.textContent = MP.rate + "×";
+      sp.onclick = function () { var R = [1, 1.25, 1.5, 1.75, 2, 0.75], i = R.indexOf(MP.rate); MP.rate = R[(i + 1) % R.length]; md.playbackRate = MP.rate; sp.textContent = MP.rate + "×"; };
+      var cl = el("button", "mpb"); cl.title = "Close"; cl.appendChild(mSvg("close")); cl.onclick = mClose;
+      [b15, pp, f30, sp, cl].forEach(function (b) { ctr.appendChild(b); }); bar.appendChild(ctr);
+      box.appendChild(bar);
+      document.body.appendChild(box); document.body.classList.add("mp-on");
+      if (video && box.requestFullscreen && window.innerWidth < 700) {}
+      try { if ("mediaSession" in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: "حرص", album: fp.length ? fp[fp.length - 1].name : "Listen & Watch", artwork: mThumbs[it.id] ? [{ src: mThumbs[it.id] }] : [] });
+        navigator.mediaSession.setActionHandler("seekbackward", function () { md.currentTime = Math.max(0, md.currentTime - 15); });
+        navigator.mediaSession.setActionHandler("seekforward", function () { md.currentTime += 30; });
+        navigator.mediaSession.setActionHandler("play", function () { md.play(); }); navigator.mediaSession.setActionHandler("pause", function () { md.pause(); });
+        navigator.mediaSession.setActionHandler("nexttrack", function () { var i = MP.list.indexOf(it), nx = MP.list[i + 1]; if (nx) mPlay(nx, MP.list); });
+      } } catch (e) {}
+      paintMP();
+      if (state.tab === "media") render();
+    }).catch(function () { alertMsg("Couldn't open this file."); });
+  }
+  function paintMP(){
+    var md = MP.media, b = MP.el; if (!md || !b) return;
+    var pp = b.querySelector(".mpmain"); pp.innerHTML = ""; pp.appendChild(mSvg(md.paused ? "play" : "pause"));
+    var t = b.querySelector(".mptime"), fp = mFolderPath(MP.item.folder);
+    t.textContent = (fp.length ? fp.map(function (f) { return f.name; }).join(" › ") + " · " : "") + mFmt(md.currentTime) + (md.duration && isFinite(md.duration) ? " / " + mFmt(md.duration) : "");
+    var pr = b.querySelector(".mpprog"); if (md.duration && document.activeElement !== pr) pr.value = Math.round(1000 * md.currentTime / md.duration);
+  }
+  window.addEventListener("pagehide", function () { mSavePos(true); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) mSavePos(true); });
+  function mOverlay(){ var ov = el("div", "mov"); ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { ov.remove(); document.removeEventListener("keydown", k); } }); document.body.appendChild(ov); return ov; }
+  function mOpenLink(it){
+    var id = ytId(it.url);
+    if (!id) { window.open(it.url, "_blank", "noopener"); it.done = 1; save(); return; }
+    // YouTube without the feed: just the one video, no comments, no sidebar
+    var ov = mOverlay(), box = el("div", "movbox");
+    var hd = el("div", "movhd"); hd.appendChild(el("b", null, it.title)); var x = el("button", "mpb"); x.appendChild(mSvg("close")); x.onclick = function () { ov.remove(); }; hd.appendChild(x); box.appendChild(hd);
+    var fr = el("iframe"); fr.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0&modestbranding=1&playsinline=1&autoplay=1" + (it.pos ? "&start=" + it.pos : "");
+    fr.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; fr.allowFullscreen = true; fr.className = "movfr"; box.appendChild(fr);
+    box.appendChild(el("p", "meta", "Playing here so you don't land on YouTube's home page. Related videos at the end come only from the same channel."));
+    ov.appendChild(box); it.last = Date.now(); save();
+  }
+  function mShowImage(it){
+    var ov = mOverlay(), box = el("div", "movbox movimg"); var im = el("img"); im.alt = it.title; box.appendChild(im);
+    if (!mLocal[it.id]) { box.appendChild(el("p", "meta", "This picture was added on another device.")); }
+    else fGet("m:" + it.id).then(function (r) { if (r && r.blob) im.src = URL.createObjectURL(r.blob); });
+    var x = el("button", "mpb movx"); x.appendChild(mSvg("close")); x.onclick = function () { ov.remove(); }; box.appendChild(x);
+    ov.appendChild(box);
+  }
+  function mBoost(){   // play a random boost
+    var bs = M().items.filter(function (i) { return i.boost && (i.kind === "link" || mLocal[i.id]); });
+    if (!bs.length) { go("media"); alertMsg("Add a short clip and mark it as a boost first."); return; }
+    var it = bs[Math.floor(Math.random() * bs.length)]; mPlay(it, [it]);
+  }
+
+  // ---------- the page ----------
+  var mEditing = null;
+  function renderMedia(){
+    var m = M();
+    if (!mScanned) { mScanned = true; mScan().then(function () { if (state.tab === "media") render(); }); }
+    var cur = m.cur && m.folders.some(function (f) { return f.id === m.cur; }) ? m.cur : null; m.cur = cur;
+    app.appendChild(pageHead(byId.media, m.items.length + (m.items.length === 1 ? " item" : " items")));
+    app.appendChild(subTabs());
+
+    // boosts
+    var boosts = m.items.filter(function (i) { return i.boost; });
+    var bp = el("div", "panel"); bp.id = "m-boost";
+    var bh = el("div", "mhead"); bh.appendChild(el("h2", null, "Boosts")); 
+    if (boosts.length) { var rb = el("button", "cta sm"); rb.appendChild(mSvg("bolt")); rb.appendChild(document.createTextNode(" Give me a boost")); rb.onclick = mBoost; bh.appendChild(rb); }
+    bp.appendChild(bh);
+    bp.appendChild(el("p", "meta", "Short clips, recitations and pictures to watch when your īmān or motivation needs a lift."));
+    var strip = el("div", "mstrip");
+    boosts.forEach(function (it) { strip.appendChild(mCard(it, boosts)); });
+    var addB = el("label", "mcard madd"); addB.appendChild(mSvg("bolt")); addB.appendChild(el("span", null, "Add a boost"));
+    var fiB = el("input"); fiB.type = "file"; fiB.multiple = true; fiB.accept = "audio/*,video/*,image/*"; fiB.style.display = "none"; fiB.onchange = function () { mAddFiles(fiB.files, null, true); };
+    addB.appendChild(fiB); strip.appendChild(addB);
+    bp.appendChild(strip); app.appendChild(bp);
+
+    // library
+    var lp = el("div", "panel"); lp.id = "m-lib";
+    var lh = el("div", "mhead"); lh.appendChild(el("h2", null, "Library")); lp.appendChild(lh);
+    var crumbs = el("div", "mcrumbs");
+    var home = el("button", "linkbtn", "All folders"); home.onclick = function () { m.cur = null; save(); render(); }; crumbs.appendChild(home);
+    mFolderPath(cur).forEach(function (f) { crumbs.appendChild(el("span", null, "›")); var b = el("button", "linkbtn", f.name); b.onclick = function () { m.cur = f.id; save(); render(); }; crumbs.appendChild(b); });
+    lp.appendChild(crumbs);
+
+    var c = mInFolder(cur);
+    // continue where you left off
+    if (!cur) {
+      var cont = m.items.filter(function (i) { return i.pos > 30 && !i.done && i.kind !== "image"; }).sort(function (a, b) { return (b.last || 0) - (a.last || 0); })[0];
+      if (cont) { var cr = el("button", "mcont"); cr.appendChild(mSvg("play")); var ct = el("div"); ct.appendChild(el("small", null, "Continue where you left off"));
+        ct.appendChild(el("b", null, cont.title + " · " + mFmt(cont.pos) + (cont.dur ? " of " + mFmt(cont.dur) : ""))); cr.appendChild(ct);
+        cr.onclick = function () { var sib = mInFolder(cont.folder || null).items; mPlay(cont, sib); }; lp.appendChild(cr); }
+    }
+    if (c.folders.length) {
+      var fg = el("div", "mfolders");
+      c.folders.forEach(function (f) {
+        var b = el("button", "mfolder"); b.appendChild(mSvg("folder")); var t = el("div"); t.appendChild(el("b", null, f.name)); var n = mCountDeep(f.id); t.appendChild(el("small", null, n + (n === 1 ? " item" : " items"))); b.appendChild(t);
+        b.onclick = function () { m.cur = f.id; save(); render(); }; fg.appendChild(b);
+      });
+      lp.appendChild(fg);
+    }
+    if (c.items.length) {
+      var ul = el("div", "mlist");
+      var sorted = c.items.slice().sort(function (a, b) { return (a.order || a.added) - (b.order || b.added); });
+      sorted.forEach(function (it) { ul.appendChild(mRow(it, sorted)); });
+      lp.appendChild(ul);
+    }
+    if (!c.folders.length && !c.items.length) lp.appendChild(el("p", "meta", cur ? "This folder is empty. Add files or a link below." : "Make folders like “Recitations › Sheikh …”, “Lectures › Seerah series” or “Tafsir”, then add your audio and video files."));
+
+    // add
+    var add = el("div", "madds");
+    var fi = el("input"); fi.type = "file"; fi.multiple = true; fi.accept = "audio/*,video/*,image/*,.mp3,.m4a,.mp4,.mov"; fi.style.display = "none"; fi.onchange = function () { mAddFiles(fi.files, cur, false); };
+    var b1 = el("button", "cta"); b1.appendChild(icon("upload")); b1.appendChild(document.createTextNode(" Add files")); b1.onclick = function () { fi.click(); };
+    var b2 = el("button", "ghost"); b2.appendChild(icon("folder")); b2.appendChild(document.createTextNode(" New folder"));
+    var b3 = el("button", "ghost"); b3.appendChild(mSvg("link")); b3.appendChild(document.createTextNode(" Add a link"));
+    add.appendChild(fi); add.appendChild(b1); add.appendChild(b2); add.appendChild(b3); lp.appendChild(add);
+    var form = el("div", "mform"); form.style.display = "none"; lp.appendChild(form);
+    b2.onclick = function () {
+      form.innerHTML = ""; form.style.display = "";
+      var inp = el("input"); inp.type = "text"; inp.maxLength = 60; inp.placeholder = cur ? "Folder name (inside " + mFolderPath(cur).slice(-1)[0].name + ")" : "Folder name, e.g. Recitations";
+      form.appendChild(withBtn(inp, "Create", function () { var v = inp.value.trim(); if (!v) { inp.focus(); return false; } m.folders.push({ id: uid(), name: v, parent: cur }); save(); render(); }));
+      inp.focus();
+    };
+    b3.onclick = function () {
+      form.innerHTML = ""; form.style.display = "";
+      var u = el("input"); u.type = "url"; u.placeholder = "Paste a link (a YouTube video, a podcast episode, an MP3…)";
+      var tt = el("input"); tt.type = "text"; tt.maxLength = 120; tt.placeholder = "Title (optional)";
+      var bx = el("label", "mchk"); var cb = el("input"); cb.type = "checkbox"; bx.appendChild(cb); bx.appendChild(document.createTextNode(" Add to Boosts"));
+      var sv = el("button", "cta", "Add link");
+      sv.onclick = function () { var v = u.value.trim(); if (!/^https?:\/\//i.test(v)) { u.focus(); alertMsg("Paste a full link starting with https://"); return; }
+        var it = { id: uid(), folder: cur, title: tt.value.trim() || (ytId(v) ? "YouTube video" : v.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60)), kind: "link", url: v, added: Date.now(), pos: 0 };
+        if (cb.checked) it.boost = 1; m.items.push(it); save(); render(); };
+      [u, tt, bx, sv].forEach(function (x) { form.appendChild(x); }); u.focus();
+    };
+    if (cur) {
+      var fo = el("div", "row"); fo.style.marginTop = "10px";
+      var rn = el("button", "ghost sm", "Rename folder"); rn.onclick = function () { var f = mFolderPath(cur).slice(-1)[0]; var v = prompt("Folder name", f.name); if (v && v.trim()) { f.name = v.trim(); save(); render(); } };
+      var df = el("button", "ghost sm danger", "Delete folder"); df.onclick = function () {
+        var n = mCountDeep(cur); if (!confirm(n ? "Delete this folder and the " + n + " items in it? Files are removed from this device." : "Delete this empty folder?")) return;
+        var kill = function (fid) { mInFolder(fid).items.forEach(function (i) { mDel(i.id); m.items = m.items.filter(function (x) { return x !== i; }); }); mInFolder(fid).folders.forEach(function (f) { kill(f.id); }); m.folders = m.folders.filter(function (f) { return f.id !== fid; }); };
+        var up = mFolderPath(cur).slice(-1)[0].parent || null; kill(cur); m.cur = up; save(); render(); };
+      fo.appendChild(rn); fo.appendChild(df); lp.appendChild(fo);
+    }
+    app.appendChild(lp);
+
+    // storage
+    var sp = el("p", "meta"); sp.id = "m-store";
+    sp.textContent = "Files are kept on this device only (they're too big to sync). Links, folders and where you got up to sync everywhere.";
+    app.appendChild(sp);
+    try { if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { if (e && e.usage != null) sp.textContent += " Using " + mSize(e.usage) + (e.quota ? " of about " + mSize(e.quota) + " available to حرص." : "."); }); } catch (e) {}
+  }
+  function mCard(it, list){
+    var c = el("button", "mcard"); c.title = it.title;
+    var im = el("img"); im.alt = ""; im.style.display = "none"; var ic = mSvg(it.kind === "link" ? "link" : it.kind); ic.className += " mcic";
+    if (it.kind === "link" && ytId(it.url)) { im.src = "https://i.ytimg.com/vi/" + ytId(it.url) + "/mqdefault.jpg"; im.style.display = ""; } else mThumb(it.id, im);
+    c.appendChild(ic); c.appendChild(im);
+    var t = el("span", "mct", it.title); c.appendChild(t);
+    if (it.kind !== "link" && !mLocal[it.id] && mScanned) c.classList.add("away");
+    c.onclick = function () { mPlay(it, list); };
+    return c;
+  }
+  function mRow(it, list){
+    var m = M(), r = el("div", "mrow" + (MP.item === it ? " playing" : "") + (it.done ? " done" : ""));
+    var th = el("div", "mth"); var im = el("img"); im.alt = ""; im.style.display = "none";
+    th.appendChild(mSvg(it.kind === "link" ? "link" : it.kind));
+    if (it.kind === "link" && ytId(it.url)) { im.src = "https://i.ytimg.com/vi/" + ytId(it.url) + "/default.jpg"; im.style.display = ""; } else mThumb(it.id, im);
+    th.appendChild(im); r.appendChild(th);
+    var tx = el("div", "mtx");
+    if (mEditing === it.id) {
+      var inp = el("input"); inp.type = "text"; inp.value = it.title; inp.maxLength = 120;
+      var ok = function () { var v = inp.value.trim(); if (v) it.title = v; mEditing = null; save(); render(); };
+      inp.onkeydown = function (e) { if (e.key === "Enter") ok(); if (e.key === "Escape") { mEditing = null; render(); } }; inp.onblur = ok;
+      tx.appendChild(inp); setTimeout(function () { inp.focus(); inp.select(); }, 20);
+    } else tx.appendChild(el("b", null, it.title));
+    var meta = [];
+    if (it.kind === "link") meta.push(ytId(it.url) ? "YouTube (no feed)" : "Link");
+    else { if (it.dur) meta.push(it.pos && !it.done ? mFmt(it.pos) + " of " + mFmt(it.dur) : mFmt(it.dur)); if (it.size) meta.push(mSize(it.size)); }
+    if (it.done) meta.push("✓ finished"); if (it.boost) meta.push("⚡ boost");
+    if (it.kind !== "link" && mScanned && !mLocal[it.id]) meta.push("on another device");
+    tx.appendChild(el("small", null, meta.join(" · ")));
+    if (it.dur && it.pos && !it.done) { var pb = el("div", "mpbar2"); var pf = el("i"); pf.style.width = Math.min(100, 100 * it.pos / it.dur) + "%"; pb.appendChild(pf); tx.appendChild(pb); }
+    r.appendChild(tx);
+    var pl = el("button", "mpb mpmain sm"); pl.title = it.kind === "link" ? "Open" : "Play"; pl.appendChild(mSvg(MP.item === it && MP.media && !MP.media.paused ? "pause" : "play"));
+    pl.onclick = function () { if (MP.item === it && MP.media) { if (MP.media.paused) MP.media.play(); else MP.media.pause(); setTimeout(render, 50); } else mPlay(it, list); };
+    r.appendChild(pl);
+    var mo = el("button", "mpb"); mo.title = "More"; mo.appendChild(mSvg("dots")); r.appendChild(mo);
+    mo.onclick = function (e) {
+      e.stopPropagation(); var old = document.querySelector(".mmenu"); if (old) old.remove();
+      var mn = el("div", "mmenu");
+      var opt = function (label, fn) { var b = el("button", null, label); b.onclick = function () { mn.remove(); fn(); }; mn.appendChild(b); };
+      opt("Rename", function () { mEditing = it.id; render(); });
+      opt(it.boost ? "Remove from Boosts" : "Add to Boosts ⚡", function () { if (it.boost) delete it.boost; else it.boost = 1; save(); render(); });
+      opt(it.done ? "Mark as not finished" : "Mark as finished", function () { if (it.done) delete it.done; else { it.done = 1; it.pos = 0; } save(); render(); });
+      if (it.kind === "audio") opt("Add a picture", function () { var f = el("input"); f.type = "file"; f.accept = "image/*"; f.onchange = function () { var file = f.files[0]; if (!file) return;
+        makeThumb(file, "image").then(function (b) { return fPut({ id: "cv:" + it.id, blob: b || file }); }).then(function () { delete mThumbs[it.id]; render(); }); }; f.click(); });
+      if (it.kind !== "link" && mScanned && !mLocal[it.id]) opt("Add the file on this device", function () { var f = el("input"); f.type = "file"; f.accept = "audio/*,video/*,image/*"; f.onchange = function () { var file = f.files[0]; if (!file) return;
+        fPut({ id: "m:" + it.id, blob: file, name: file.name, type: file.type }).then(function () { mLocal[it.id] = 1; render(); }); }; f.click(); });
+      var folders = M().folders;
+      if (folders.length || it.folder) opt("Move to…", function () {
+        var ov = mOverlay(), box = el("div", "movbox mmove"); box.appendChild(el("b", null, "Move “" + it.title + "” to"));
+        var dest = [[null, "All folders (top)"]].concat(folders.map(function (f) { return [f.id, mFolderPath(f.id).map(function (x) { return x.name; }).join(" › ")]; }));
+        dest.forEach(function (d) { if (d[0] === (it.folder || null)) return; var b = el("button", "ghost", d[1]); b.onclick = function () { it.folder = d[0]; save(); ov.remove(); render(); }; box.appendChild(b); });
+        ov.appendChild(box); });
+      opt("Delete", function () { if (!confirm("Delete “" + it.title + "”?" + (it.kind !== "link" ? " The file is removed from this device." : ""))) return;
+        if (MP.item === it) mClose(); mDel(it.id); m.items = m.items.filter(function (x) { return x !== it; }); save(); render(); });
+      document.body.appendChild(mn);
+      var rc = mo.getBoundingClientRect(); mn.style.top = Math.min(window.innerHeight - mn.offsetHeight - 8, rc.bottom + 4) + "px"; mn.style.left = Math.max(8, rc.right - mn.offsetWidth) + "px";
+      setTimeout(function () { document.addEventListener("click", function h() { mn.remove(); document.removeEventListener("click", h); }); }, 0);
+    };
+    return r;
+  }
+
   // ---------- motivation: your goals, your "why", and reminders on striving ----------
   var REMIND = [
     ["The most beloved deeds to Allah are the most consistent, even if they are small.", "al-Bukhārī 6464, Muslim 783"],
@@ -2163,6 +2539,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     }
     var wb = el("button", "mbtn", state.why ? "Edit my why" : "✎ Write your why"); wb.onclick = function () { motivEdit = true; render(); };
     if (cur.k === "why" || !state.why) acts.appendChild(wb);
+    if (M().items.some(function (i) { return i.boost; })) { var bb = el("button", "mbtn"); bb.innerHTML = MSVG.bolt; bb.appendChild(document.createTextNode("Boost")); bb.title = "Play a random boost clip"; bb.onclick = mBoost; acts.appendChild(bb); }
     var nx = el("button", "mbtn mnext"); nx.setAttribute("aria-label", "Show another"); nx.title = "Show another";
     nx.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg>';
     nx.onclick = function () { motivI = (motivI + 1) % m.it.length; render(); };
@@ -6478,6 +6855,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     else if (t === "islamic") renderIslamic();
     else if (t === "tools") renderTools();
     else if (t === "weekgoals") renderWeekGoals();
+    else if (t === "media") renderMedia();
     else if (t === "settings") renderSettings();
     else renderTasks(t);
   }
