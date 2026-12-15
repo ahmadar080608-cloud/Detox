@@ -628,6 +628,15 @@ select.rton{max-width:190px}
 .oneinp{min-width:260px;flex:1}
 .onesec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin:-4px 0 10px}
 .onedone{margin:10px 0 0;opacity:.8;font-size:14px}
+.motiv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:22px;padding:14px 18px;margin:0 0 16px}
+.motiv .mlbl{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.motiv .mtxt{font-size:19px;font-weight:700;line-height:1.35}
+.motiv .msub{font-size:12.5px;color:var(--muted);margin-top:4px}
+.motiv textarea{width:100%;min-height:72px;margin-bottom:10px}
+.macts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.mbtn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+.mbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}.mbtn svg{width:14px;height:14px}
+.mbtn.mnext{margin-left:auto;padding:6px 8px}
 .nowcard{background:var(--card);border-radius:22px;padding:14px 16px;margin:0 0 16px;border:1px solid var(--line)}
 .nowhd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .nowhd b{font-size:12px;letter-spacing:.18em;text-transform:uppercase}
@@ -1360,9 +1369,9 @@ li.mrow2 .label{display:flex;flex-direction:column}
 </header>
 <main id="app"></main>
 
-<script src="schedule.js?v=20261206i"></script>
+<script src="schedule.js?v=20261215w"></script>
 <script src="adhkar.js?v=20261120b"></script>
-<script type="module" src="sync.js?v=5"></script>
+<script type="module" src="sync.js?v=6"></script>
 <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});</script>
 <script>
 (function () {
@@ -2088,6 +2097,99 @@ li.mrow2 .label{display:flex;flex-direction:column}
     app.appendChild(grid);
     var bk = el("button", "ghost", "← Back to Overview"); bk.onclick = function () { go("home"); }; app.appendChild(bk);
   }
+  // ---------- motivation: your goals, your "why", and reminders on striving ----------
+  var REMIND = [
+    ["The most beloved deeds to Allah are the most consistent, even if they are small.", "al-Bukhārī 6464, Muslim 783"],
+    ["Strive for what benefits you, seek Allah's help, and do not give up.", "Muslim 2664"],
+    ["Whoever takes a path seeking knowledge, Allah makes easy for him a path to Paradise.", "Muslim 2699"],
+    ["Two blessings many people lose out on: health and free time.", "al-Bukhārī 6412"],
+    ["Allah does not burden a soul beyond what it can bear.", "al-Baqarah 2:286"],
+    ["Indeed, with hardship comes ease.", "al-Sharḥ 94:6"],
+    ["And those who strive for Us, We will surely guide them to Our ways.", "al-ʿAnkabūt 29:69"],
+    ["And that a person will have nothing except what he strove for.", "al-Najm 53:39"],
+    ["And whoever fears Allah, He will make for him a way out.", "al-Ṭalāq 65:2"],
+    ["So when you have finished, stand up again, and turn to your Lord.", "al-Sharḥ 94:7–8"]
+  ];
+  // every list goal for this week, from every section on the Goals page
+  function weekGoalsAll(){
+    var key = periodKeys(new Date()).week, out = [], y = state.uniYear || 1, sg = state.sciGoals || {};
+    var add = function (name, open, store) { ((store || {})[key] || []).forEach(function (g) { out.push({ g: g, sec: name, open: open }); }); };
+    add("University", "university", sg["uni@y" + y]);
+    ["aqeedah","fiqh","tazkiyah","tafsir","seerah","logic"].forEach(function (sx) { if (byId[sx]) add(byId[sx].name, sx, sg[sx]); });
+    add("Arabic", "arabic", state.arGoals);
+    ["isoc","dawah","fitness","ambitions"].forEach(function (sx) { if (byId[sx]) add(byId[sx].name, sx, sg[sx]); });
+    return out;
+  }
+  var motivI = null, motivEdit = false;
+  function motivItems(){
+    var gs = weekGoalsAll(), left = gs.filter(function (x) { return !x.g.done; }), it = [];
+    left.forEach(function (x) { it.push({ k: "goal", x: x, n: gs.length, left: left.length }); });
+    if (state.why) { it.push({ k: "why" }); if (it.length > 2) it.push({ k: "why" }); }
+    REMIND.forEach(function (r, i) { if (i % 2 === (new Date().getDate() % 2)) it.push({ k: "rem", r: r }); });
+    return it;
+  }
+  function motivPick(){ var it = motivItems(); if (motivI == null) motivI = Math.floor(Math.random() * it.length); return { it: it, cur: it[motivI % it.length] }; }
+  function motivCard(){
+    var m = motivPick(), cur = m.cur, c = el("div", "motiv");
+    var lbl = el("div", "mlbl"), txt;
+    if (motivEdit) {
+      lbl.textContent = "Your why"; c.appendChild(lbl);
+      var ta = el("textarea"); ta.maxLength = 300; ta.value = state.why || ""; ta.placeholder = "Why are you doing all this? e.g. To please Allah, make my parents proud and become a dentist who helps people."; ta.setAttribute("aria-label", "Your why");
+      c.appendChild(ta);
+      var r = el("div", "row");
+      var sv = el("button", "cta", "Save"); sv.onclick = function () { state.why = ta.value.trim(); motivEdit = false; save(); var it = motivItems(); motivI = 0; it.some(function (x, i) { if (x.k === "why") { motivI = i; return true; } }); render(); };
+      var cn = el("button", "ghost", "Cancel"); cn.onclick = function () { motivEdit = false; render(); };
+      r.appendChild(sv); r.appendChild(cn); c.appendChild(r);
+      setTimeout(function () { ta.focus(); }, 30);
+      return c;
+    }
+    if (cur.k === "goal") {
+      lbl.textContent = "This week's goal · " + cur.x.sec; c.appendChild(lbl);
+      txt = el("div", "mtxt", cur.x.g.text); c.appendChild(txt);
+      c.appendChild(el("div", "msub", (cur.n - cur.left) + " of " + cur.n + " goals done this week"));
+    } else if (cur.k === "why") {
+      lbl.textContent = "Remember your why"; c.appendChild(lbl);
+      c.appendChild(el("div", "mtxt", state.why));
+    } else {
+      lbl.textContent = "Reminder"; c.appendChild(lbl);
+      c.appendChild(el("div", "mtxt", "“" + cur.r[0] + "”"));
+      c.appendChild(el("div", "msub", cur.r[1]));
+    }
+    var acts = el("div", "macts");
+    if (cur.k === "goal") {
+      var dn = el("button", "mbtn on"); dn.appendChild(icon("check")); dn.appendChild(document.createTextNode("Done"));
+      dn.onclick = function () { cur.x.g.done = true; save(); motivI = null; render(); }; acts.appendChild(dn);
+      var og = el("button", "mbtn", "Goals →"); og.onclick = function () { state.goalsPer = "week"; go("weekgoals"); }; acts.appendChild(og);
+    }
+    var wb = el("button", "mbtn", state.why ? "Edit my why" : "✎ Write your why"); wb.onclick = function () { motivEdit = true; render(); };
+    if (cur.k === "why" || !state.why) acts.appendChild(wb);
+    var nx = el("button", "mbtn mnext"); nx.setAttribute("aria-label", "Show another"); nx.title = "Show another";
+    nx.innerHTML = '<svg viewBox="0 0 24 24" class="ic"><path d="M9 6l6 6-6 6"/></svg>';
+    nx.onclick = function () { motivI = (motivI + 1) % m.it.length; render(); };
+    if (m.it.length > 1) acts.appendChild(nx);
+    c.appendChild(acts);
+    return c;
+  }
+  // a compact version for Mini حرص and the phone widget
+  function motivLine(){ var cur = motivPick().cur; if (!cur) return null;
+    return cur.k === "goal" ? { lbl: "This week · " + cur.x.sec, t: cur.x.g.text } : cur.k === "why" ? { lbl: "Your why", t: state.why } : { lbl: cur.r[1], t: cur.r[0] }; }
+
+  // what the home-screen widgets need besides the schedule (goals, why, routine, Qur'an)
+  window.HirsWidgetExtra = function () {
+    var now = new Date(), tk = dkey(now), gs = weekGoalsAll();
+    var done = (state.routineDone || {})[tk] || {};
+    var rt = routineItems().filter(function (x) { return rtShows(x, now); }).map(function (x) { var o = { t: x.text, w: x.when }; if (done[x.id]) o.x = 1; return o; });
+    var q = state.quran || {}, ws = weekStart(now), readW = 0;
+    for (var i = 0; i < 7; i++) { var d = new Date(ws); d.setDate(ws.getDate() + i); readW += ((q.readLog || {})[dkey(d)] || 0); }
+    var baq = null;
+    try { if (q.baq && q.baq.days) { var parts = baqParts(q.baq.days), di = Math.min(baqDayIdx(q.baq), parts.length - 1), nd = Object.keys(q.baq.done || {}).length;
+      var ti = -1; for (var j = 0; j < parts.length; j++) if (!q.baq.done[j]) { ti = j; break; }
+      if (ti >= 0) baq = { from: parts[ti].from, to: parts[ti].to, p1: parts[ti].p1, p2: parts[ti].p2, n: parts.length, done: nd, late: ti < di ? 1 : 0, today: ti === di ? 1 : 0, plan: q.baq.days }; } } catch (e) {}
+    return { day: tk, goals: gs.map(function (x) { var o = { t: x.g.text, s: x.sec }; if (x.g.done) o.x = 1; return o; }), why: state.why || "",
+      rem: REMIND, rt: rt, read: { w: Math.round(readW * 10) / 10, t: q.readTarget || 35, page: (q.read || {}).page || 0 }, baq: baq,
+      one: (oneThing() || {}).text || "" };
+  };
+
   // "Right now" from today's schedule
   function rightNowCard(){
     if (!window.DetoxSchedule || !DetoxSchedule.now) return;
@@ -2377,6 +2479,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
   function renderHome(){
     seededCard();
     var toprow = el("div", "toprow"); toprow.appendChild(ayahCard()); toprow.appendChild(mementoEl("card")); app.appendChild(toprow);
+    app.appendChild(motivCard());
     var cds = countdownStrip(); if (cds) app.appendChild(cds);
     var rb = rtBannerEl(); if (rb) app.appendChild(rb);
     rightNowCard();
@@ -3545,6 +3648,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
         "*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:14px/1.35 Inter,system-ui,sans-serif;padding:10px;user-select:none}" +
         "svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
         ".ayah{text-align:center;padding:10px 8px 9px;margin-bottom:8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.ayah .ar{font:700 22px/1.6 Amiri,'Noto Naskh Arabic','Geeza Pro',serif;color:var(--accent)}.ayah .en{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:2px}" +
+        ".mot{border-left:4px solid var(--accent)}.mot .lbl{color:var(--accent)}.mot .mt{font-weight:700;font-size:14px;line-height:1.35}" +
         ".hd{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}.hd b{font-family:Lalezar,Inter,sans-serif;font-size:22px;color:var(--accent);font-weight:400}.hd span{font-size:12px;color:var(--muted);font-weight:600}" +
         ".card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}" +
         ".lbl{font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}" +
@@ -3584,6 +3688,9 @@ li.mrow2 .label{display:flex;flex-direction:column}
     b.innerHTML = "";
     var ay = E("div", "ayah"); var aa = E("div", "ar", MINI_AYAH.ar); aa.lang = "ar"; aa.dir = "rtl"; ay.appendChild(aa);
     ay.appendChild(E("div", "en", MINI_AYAH.en + " (" + MINI_AYAH.ref + ")")); b.appendChild(ay);
+    var ml = motivLine();
+    if (ml) { var mc = E("div", "card mot"); mc.appendChild(E("div", "lbl", ml.lbl)); mc.appendChild(E("div", "mt", ml.t));
+      mc.title = "Show another"; mc.style.cursor = "pointer"; mc.onclick = function () { motivI = (motivI || 0) + 1; miniRender(); if (state.tab === "home") render(); }; b.appendChild(mc); }
     var hd = E("div", "hd"); hd.appendChild(E("b", null, "حرص")); hd.appendChild(E("span", null, now.toLocaleDateString(undefined, { weekday:"long", day:"numeric", month:"short" }))); b.appendChild(hd);
 
     // timer
@@ -6375,6 +6482,11 @@ li.mrow2 .label{display:flex;flex-direction:column}
     else renderTasks(t);
   }
   window.addEventListener("resize", function () { renderNav(); });
+  function fromHash(live){ var h = (location.hash || "").slice(1).split("/"); if (!(h[0] && (byId[h[0]] || h[0] === "home" || h[0] === "weekgoals"))) return;
+    state.tab = h[0]; if (live) { save(); render(); window.scrollTo(0, 0); }
+    if (h[1]) setTimeout(function () { var x = document.getElementById(h[1]); if (x) x.scrollIntoView({ block:"start" }); }, 300);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  fromHash(false); window.addEventListener("hashchange", function () { fromHash(true); });
   render();
 })();
 </script>

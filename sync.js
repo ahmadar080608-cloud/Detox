@@ -141,7 +141,9 @@ async function publishWidget(force) {
   const key = wKey();
   if (!SY.user || !ready || !key || !window.DetoxSchedule || !window.DetoxSchedule.feed) return;
   if (wBusy) { wAgain = true; return; }
-  const str = JSON.stringify(window.DetoxSchedule.feed()), hk = "detox.widgetHash." + key;
+  const fd = window.DetoxSchedule.feed();
+  try { if (window.HirsWidgetExtra) fd.x = window.HirsWidgetExtra(); } catch (e) {}
+  const str = JSON.stringify(fd), hk = "detox.widgetHash." + key;
   const h = str.length + ":" + hash({ s: str });
   if (!force && localStorage.getItem(hk) === h) { if (!SY.widget.at) SY.widget.at = +localStorage.getItem(hk + ".t") || Date.now(); return; }
   wBusy = true;

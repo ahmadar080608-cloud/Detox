@@ -778,7 +778,7 @@
     // load the widget script now, so Copy works straight away on iPhone
     if (WT.text == null && !WT.loading) {
       WT.loading = true;
-      fetch("hirs-widget.js?v=1", { cache: "no-cache" }).then(function (res) { if (!res.ok) throw 0; return res.text(); })
+      fetch("hirs-widget.js?v=2", { cache: "no-cache" }).then(function (res) { if (!res.ok) throw 0; return res.text(); })
         .then(function (t) { WT.text = t; WT.loading = false; C.rerender(); }, function () { WT.loading = false; WT.text = ""; C.rerender(); });
     }
     var g = el("div", "accrules");
@@ -788,7 +788,8 @@
      "Tap Copy widget script below.",
      "Open Scriptable, tap + at the top, paste, then tap the title at the top and rename it to حرص. Tap Done.",
      "Go to your home screen, press and hold an empty spot, tap Edit → Add Widget, search for Scriptable and pick a size (medium or large shows your day as a list). Tap Add Widget.",
-     "Press and hold the new widget → Edit Widget → Script → choose حرص. Set When Interacting to Open URL if you want a tap to open this app."]
+     "Press and hold the new widget → Edit Widget → Script → choose حرص. Set When Interacting to Open URL if you want a tap to open this app.",
+     "Want more widgets? Add another Scriptable widget the same way, choose the same script, and type one word in Parameter: goals (this week's goals), routine (today's checklist), quran (al-Baqarah portion and weekly reading) or why (your why and a daily reminder). Leave it empty for your schedule."]
       .forEach(function (t) { st.appendChild(el("li", null, t)); });
     g.appendChild(st);
     var row2 = el("div", "row");
