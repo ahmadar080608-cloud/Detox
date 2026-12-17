@@ -676,6 +676,23 @@ body.mp-on #app{padding-bottom:110px}body.mp-on .mplayer.mvideo ~ *{}
 .movfr{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 .movimg{padding:0;width:auto;background:none}.movimg img{display:block;max-width:100%;max-height:90vh;border-radius:16px}.movx{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.5);color:#fff}
 .mmove{width:min(420px,100%);display:flex;flex-direction:column;gap:8px}
+.bkday{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin:0 0 16px}
+.bkhd{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px}
+.bkday .mlbl{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#3f9a78;margin-bottom:4px}
+.bkttl{display:flex;align-items:baseline;gap:10px}.bkttl b{font-size:22px}.bkttl .ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:20px;color:var(--muted)}
+.bkday .msub{font-size:13px;color:var(--muted)}
+.bktl{display:flex;gap:4px;flex-wrap:wrap}.bkdot{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--bg);color:var(--muted)}
+.bkdot.on{background:#3f9a78;color:#fff}.bkdot.past{opacity:.55;text-decoration:line-through}
+.bksay{margin:12px 0 4px;padding:10px 14px;border-radius:14px;background:var(--bg);border-left:4px solid #3f9a78}.bksay .t{font-weight:700;font-size:15px}.bksay .src{font-size:11.5px;color:var(--muted);margin-top:3px}
+.bktip{font-size:13.5px;color:var(--muted);margin:8px 2px}
+.bksteps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.bkqay{font-weight:800;color:#3f9a78}
+.bkrow{display:flex;align-items:center;gap:10px;margin-top:8px}.bklbl{flex:none;width:76px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bkin{flex:1;min-width:0;width:100%;box-sizing:border-box}.bkpark .bklbl{color:var(--accent)}
+.bkfix{margin-top:8px;font-size:13.5px;padding:8px 12px;border-radius:12px;background:var(--bg)}
+.bksleep{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;font-weight:600}
+.bkledger{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.bkcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bkcol{background:var(--bg);border-radius:12px;padding:8px 12px}.bkcol b{display:block;font-size:20px}.bkcol small{color:var(--muted);font-size:11.5px}
+.fdua{margin:14px auto 0;max-width:560px;text-align:center;opacity:.92}.fdua .ar{font-family:Amiri,'Noto Naskh Arabic',serif;font-size:20px}.fdua .en{font-size:11.5px;opacity:.8;margin-top:2px}
 .motiv{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:22px;padding:14px 18px;margin:0 0 16px}
 .motiv .mlbl{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .motiv .mtxt{font-size:19px;font-weight:700;line-height:1.35}
@@ -2473,6 +2490,148 @@ li.mrow2 .label{display:flex;flex-direction:column}
     return r;
   }
 
+
+  // =====================================================================================
+  // Barakah day: the day split into blocks between the five prayers, with what the Sunnah
+  // and the evidence suggest for each block, a "park it" note before each prayer, a
+  // qaylūlah timer, a bedtime from tomorrow's Fajr, and a nightly muḥāsabah ledger.
+  // Sources and gradings are from the research report (Dec 2026).
+  // =====================================================================================
+  var BLK = [
+    { k:"fajr", from:"Fajr", to:"Dhuhr", name:"Bukūr", ar:"البُكُور", sub:"Fajr to Ḍuhr",
+      say:["O Allah, bless my ummah in its early mornings.", "Abū Dāwūd 2606 · ṣaḥīḥ (al-Albānī)"],
+      tip:"Adhkār, a little Qur'an, then your hardest study while your mind is fresh. Test yourself rather than rereading." },
+    { k:"dhuhr", from:"Dhuhr", to:"Asr", name:"Ḍuhr block", ar:"الظُّهْر", sub:"Ḍuhr to ʿAṣr",
+      say:["Take a midday nap, for the devils do not.", "al-Ṭabarānī · ḥasan (al-Albānī, al-Ṣaḥīḥah)"],
+      tip:"A short qaylūlah (about 20 minutes) tends to refresh without grogginess. Then a second study block." },
+    { k:"asr", from:"Asr", to:"Maghrib", name:"ʿAṣr block", ar:"العَصْر", sub:"ʿAṣr to Maghrib",
+      say:["Seek help in the morning, the afternoon and part of the night.", "al-Bukhārī 39 · ṣaḥīḥ"],
+      tip:"Good for practice questions, revision cards and lighter tasks. A walk or the gym fits well here." },
+    { k:"maghrib", from:"Maghrib", to:"Isha", name:"Maghrib block", ar:"المَغْرِب", sub:"Maghrib to ʿIshāʾ",
+      say:["Whoever would love his provision expanded and his life extended, let him keep ties with his relatives.", "al-Bukhārī 5986 · ṣaḥīḥ"],
+      tip:"Evening adhkār, family, food. Call your parents or someone you've not spoken to in a while." },
+    { k:"isha", from:"Isha", to:null, name:"ʿIshāʾ & sleep", ar:"العِشَاء", sub:"ʿIshāʾ to bed",
+      say:["The Prophet ﷺ disliked sleeping before ʿIshāʾ and talking after it.", "al-Bukhārī 568 · ṣaḥīḥ"],
+      tip:"Plan tomorrow, do your muḥāsabah, and sleep at a steady time. A regular sleep time is linked to better grades." }
+  ];
+  function bkState(k){ var B = state.barakah = state.barakah || {}; B.day = B.day || {}; B.ledger = B.ledger || {}; if (B.sleepH == null) B.sleepH = 7.5; return k ? (B.day[k] = B.day[k] || {}) : B; }
+  function addDaysK(k, n){ var d = new Date(k + "T12:00"); d.setDate(d.getDate() + n); return dkey(d); }
+  function prayerTimesFor(k){ var t = PR.times[timesKey(k)]; if (!t) loadTimes(k); return t; }
+  function curBlock(t, nm){   // which block are we in now; before Fajr counts as last night's ʿIshāʾ block
+    if (!t) return null;
+    if (nm < hmm(t.Fajr)) return { b: BLK[4], prev: true };
+    for (var i = BLK.length - 1; i >= 0; i--) if (nm >= hmm(t[BLK[i].from])) return { b: BLK[i] };
+    return null;
+  }
+  function hm2(m){ m = ((m % 1440) + 1440) % 1440; return fmt12(("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2)); }
+  var qay = { end: 0, t: null };
+  function qayStart(min){
+    audioUnlock(); qay.end = Date.now() + min * 60000; clearInterval(qay.t);
+    qay.t = setInterval(function () {
+      var e = document.getElementById("qayleft"), left = qay.end - Date.now();
+      if (left <= 0) { clearInterval(qay.t); qay.end = 0; chime(false);
+        try { if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification("Qaylūlah over", { body: "Time to get up. Make wuḍūʾ and start your next block." }); } catch (x) {}
+        if (state.tab === "home") render(); return; }
+      if (e) e.textContent = Math.ceil(left / 60000) + " min left";
+    }, 15000);
+    if (state.tab === "home") render();
+  }
+  function barakahCard(){
+    var now = new Date(), tk = dkey(now), nm = now.getHours() * 60 + now.getMinutes();
+    var t = prayerTimesFor(tk), card = el("div", "bkday"); card.id = "bk-day";
+    var hd = el("div", "bkhd"); var h2 = el("div"); h2.appendChild(el("div", "mlbl", "Today's barakah"));
+    if (!t) { h2.appendChild(el("div", "msub", prayerErr || "Getting today's prayer times… (set your city in Tools → Prayer)")); hd.appendChild(h2); card.appendChild(hd); return card; }
+    var cb = curBlock(t, nm), b = cb.b, dk = cb.prev ? addDaysK(tk, -1) : tk, st = bkState(dk);
+    var bIdx = BLK.indexOf(b), nextP = b.to ? b.to : "Fajr", nextT = b.to ? hmm(t[b.to]) : null;
+    var tmr = prayerTimesFor(addDaysK(tk, cb.prev ? 0 : 1));
+    if (!b.to) nextT = cb.prev ? hmm(t.Fajr) : (tmr ? hmm(tmr.Fajr) + 1440 : null);
+    var left = nextT != null ? nextT - nm : null;
+    var ttl = el("div", "bkttl"); ttl.appendChild(el("b", null, b.name)); var a = el("span", "ar", b.ar); a.lang = "ar"; ttl.appendChild(a);
+    h2.appendChild(ttl);
+    h2.appendChild(el("div", "msub", b.sub + (left != null ? " · " + (b.to ? PRAYERS.filter(function (x) { return x[0] === b.to; })[0][0].replace("Dhuhr", "Ḍuhr").replace("Asr", "ʿAṣr").replace("Isha", "ʿIshāʾ") : "Fajr") + " in " + fmtMins(left) : "")));
+    hd.appendChild(h2);
+    // timeline of the five blocks
+    var tl = el("div", "bktl");
+    BLK.forEach(function (x, i) { var d = el("span", "bkdot" + (i === bIdx ? " on" : i < bIdx && !cb.prev ? " past" : "")); d.title = x.name + " · " + x.sub; d.textContent = x.name.split(" ")[0]; tl.appendChild(d); });
+    hd.appendChild(tl); card.appendChild(hd);
+
+    // the reminder for this block, with its source and grade
+    var q = el("div", "bksay"); q.appendChild(el("div", "t", "“" + b.say[0] + "”")); q.appendChild(el("div", "src", b.say[1])); card.appendChild(q);
+    card.appendChild(el("p", "bktip", b.tip));
+
+    // yesterday's fix, shown in the morning
+    if (b.k === "fajr") {
+      var yl = bkState().ledger[addDaysK(tk, -1)];
+      if (yl && yl.fix) { var yf = el("div", "bkfix"); yf.appendChild(el("b", null, "Yesterday's fix: ")); yf.appendChild(document.createTextNode(yl.fix)); card.appendChild(yf); }
+      var steps = el("div", "bksteps");
+      [["Morning adhkār", "adhkar:morning"], ["Qur'an portion", (state.quran && state.quran.baq && state.quran.baq.days) ? "quran#q-baq" : "quran#q-read"], ["Hardest study first", "tools"]].forEach(function (x, i) {
+        var bt = el("button", "mbtn", (i + 1) + ". " + x[0]); bt.onclick = function () { rtGo(x[1]); }; steps.appendChild(bt); });
+      card.appendChild(steps);
+      if (nm < hmm(t.Sunrise) + 30) card.appendChild(el("p", "meta", "Too tired after Fajr? Resting then is allowed. Take it, and start your block after."));
+    }
+    // qaylūlah
+    if (b.k === "dhuhr") {
+      var qr = el("div", "bksteps");
+      if (qay.end > Date.now()) { var ql = el("span", "bkqay"); ql.id = "qayleft"; ql.textContent = Math.ceil((qay.end - Date.now()) / 60000) + " min left"; qr.appendChild(el("b", null, "Qaylūlah: ")); qr.appendChild(ql);
+        var stp = el("button", "mbtn", "Stop"); stp.onclick = function () { clearInterval(qay.t); qay.end = 0; render(); }; qr.appendChild(stp); }
+      else [15, 20, 25].forEach(function (mn) { var bt = el("button", "mbtn" + (mn === 20 ? " on" : ""), "Qaylūlah " + mn + " min"); bt.onclick = function () { qayStart(mn); }; qr.appendChild(bt); });
+      card.appendChild(qr);
+    }
+
+    // focus for this block + park-it note before the next prayer
+    var fr = el("div", "bkrow");
+    var fi = el("input", "bkin"); fi.type = "text"; fi.maxLength = 120; fi.value = st[b.k + "_f"] || ""; fi.placeholder = "One focus for this block…"; fi.setAttribute("aria-label", "Focus for this block");
+    fi.onchange = function () { st[b.k + "_f"] = fi.value.trim(); save(); };
+    fr.appendChild(el("label", "bklbl", "This block")); fr.appendChild(fi); card.appendChild(fr);
+    var prevB = bIdx > 0 ? BLK[bIdx - 1] : null;
+    if (prevB && !cb.prev && st[prevB.k + "_p"]) { var pv = el("div", "bkfix"); pv.appendChild(el("b", null, "You parked before " + b.name.replace(" block", "") + ": ")); pv.appendChild(document.createTextNode(st[prevB.k + "_p"])); card.appendChild(pv); }
+    if (b.to && left != null && left <= 20) {
+      var pr = el("div", "bkrow bkpark");
+      var pi = el("input", "bkin"); pi.type = "text"; pi.maxLength = 160; pi.value = st[b.k + "_p"] || ""; pi.placeholder = "Where did you stop, and what's the next step?";
+      pi.onchange = function () { st[b.k + "_p"] = pi.value.trim(); save(); };
+      pr.appendChild(el("label", "bklbl", "Park it")); pr.appendChild(pi); card.appendChild(pr);
+      card.appendChild(el("p", "meta", "Writing down where you stopped makes it easier to let go of the task for ṣalāh, and to pick it straight back up after."));
+    }
+
+    // ʿIshāʾ: bedtime from tomorrow's Fajr + nightly ledger
+    if (b.k === "isha") {
+      var B = bkState(), fajrT = cb.prev ? t : tmr;
+      if (fajrT) {
+        var wake = hmm(fajrT.Fajr) - 10 + (cb.prev ? 0 : 1440), bed = wake - Math.round(B.sleepH * 60) - 15;
+        var ishaM = hmm(t.Isha) + (cb.prev ? -1440 : 0);
+        var sr = el("div", "bksleep");
+        var tx = "For " + B.sleepH + " hours before Fajr (" + fmt12(fajrT.Fajr) + "), be in bed by " + hm2(bed) + ".";
+        if (bed < ishaM + 30) tx = "Fajr is early this time of year: aim to sleep soon after ʿIshāʾ, and make up the rest with a qaylūlah or rest after Fajr.";
+        sr.appendChild(el("span", null, tx));
+        var sh = el("select", "tutsel"); sh.setAttribute("aria-label", "Sleep goal");
+        [6.5, 7, 7.5, 8, 8.5, 9].forEach(function (h) { var o = el("option", null, h + " h"); o.value = h; sh.appendChild(o); });
+        sh.value = B.sleepH; sh.onchange = function () { B.sleepH = +sh.value; save(); render(); }; sr.appendChild(sh);
+        card.appendChild(sr);
+      }
+      card.appendChild(ledgerBox(dk));
+    }
+    return card;
+  }
+  function ledgerBox(dk){
+    var L = bkState().ledger, rec = L[dk] = L[dk] || {}, box = el("div", "bkledger");
+    var lg = (PR.log || {})[dk] || {}, prayed = PRAYERS.filter(function (x) { return lg[x[0]]; }).length, onTime = PRAYERS.filter(function (x) { return lg[x[0]] >= 2; }).length;
+    var done = ((state.routineDone || {})[dk]) || {}, rt = routineItems().filter(function (x) { return rtShows(x, new Date(dk + "T12:00")); });
+    var rdone = rt.filter(function (x) { return done[x.id]; }).length;
+    var blocks = (state.focusLog && state.focusLog[dk]) ? state.focusLog[dk].n : null;
+    box.appendChild(el("div", "mlbl", "Tonight's muḥāsabah"));
+    var cols = el("div", "bkcols");
+    var col = function (h, v, sub) { var c = el("div", "bkcol"); c.appendChild(el("small", null, h)); c.appendChild(el("b", null, v)); if (sub) c.appendChild(el("small", null, sub)); cols.appendChild(c); };
+    col("Capital", prayed + "/5", "prayers logged" + (onTime ? " · " + onTime + " on time" : ""));
+    col("Profit", rdone + "/" + rt.length, "routine done" + (blocks ? " · " + blocks + " focus blocks" : ""));
+    box.appendChild(cols);
+    var li = el("input", "bkin"); li.type = "text"; li.maxLength = 160; li.value = rec.loss || ""; li.placeholder = "Loss: where did time slip today?"; li.onchange = function () { rec.loss = li.value.trim(); save(); };
+    var fx = el("input", "bkin"); fx.type = "text"; fx.maxLength = 160; fx.value = rec.fix || ""; fx.placeholder = "One fix for tomorrow (you'll see it after Fajr)"; fx.onchange = function () { rec.fix = fx.value.trim(); save(); };
+    box.appendChild(li); box.appendChild(fx);
+    box.appendChild(el("p", "meta", "Like a merchant checking his books: the obligations are your capital, extra good deeds your profit, and what slipped your loss, met with istighfār, not guilt (Ibn Qudāmah, Mukhtaṣar Minhāj al-Qāṣidīn)."));
+    if (prayed === 0) { var lp = el("button", "linkbtn", "Log today's prayers"); lp.onclick = function () { rtGo("tools#tl-prayer"); }; box.appendChild(lp); }
+    return box;
+  }
+
   // ---------- motivation: your goals, your "why", and reminders on striving ----------
   var REMIND = [
     ["The most beloved deeds to Allah are the most consistent, even if they are small.", "al-Bukhārī 6464, Muslim 783"],
@@ -2484,7 +2643,12 @@ li.mrow2 .label{display:flex;flex-direction:column}
     ["And those who strive for Us, We will surely guide them to Our ways.", "al-ʿAnkabūt 29:69"],
     ["And that a person will have nothing except what he strove for.", "al-Najm 53:39"],
     ["And whoever fears Allah, He will make for him a way out.", "al-Ṭalāq 65:2"],
-    ["So when you have finished, stand up again, and turn to your Lord.", "al-Sharḥ 94:7–8"]
+    ["So when you have finished, stand up again, and turn to your Lord.", "al-Sharḥ 94:7–8"],
+    ["Truthfulness brings barakah to a deal; lying and hiding faults wipe its barakah out.", "al-Bukhārī 2079 · ṣaḥīḥ"],
+    ["Whoever would love his provision to be expanded and his life extended, let him keep ties with his relatives.", "al-Bukhārī 5986 · ṣaḥīḥ"],
+    ["If you are grateful, I will surely give you more.", "Ibrāhīm 14:7"],
+    ["O Allah, bless my ummah in its early mornings.", "Abū Dāwūd 2606 · ṣaḥīḥ (al-Albānī)"],
+    ["A person's time is in reality his life… whatever is spent other than for Allah is not counted as his life.", "Ibn al-Qayyim, al-Jawāb al-Kāfī (paraphrased)"]
   ];
   // every list goal for this week, from every section on the Goals page
   function weekGoalsAll(){
@@ -2857,6 +3021,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
     seededCard();
     var toprow = el("div", "toprow"); toprow.appendChild(ayahCard()); toprow.appendChild(mementoEl("card")); app.appendChild(toprow);
     app.appendChild(motivCard());
+    try { app.appendChild(barakahCard()); } catch (e) {}
     var cds = countdownStrip(); if (cds) app.appendChild(cds);
     var rb = rtBannerEl(); if (rb) app.appendChild(rb);
     rightNowCard();
@@ -4158,6 +4323,9 @@ li.mrow2 .label{display:flex;flex-direction:column}
     if (pipSupported()) { var pb = el("button", "ghost", "Mini timer"); pb.id = "pipBtn"; pb.title = "A small floating timer that stays on top of other apps and windows"; pb.onclick = togglePip; c.appendChild(pb); }
     h.appendChild(c);
     var b = el("div", "blocks"); b.id = "blocks"; h.appendChild(b);
+    var du = el("div", "fdua"); var dua = el("div", "ar", "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ العَجْزِ وَالكَسَلِ"); dua.lang = "ar"; dua.dir = "rtl"; du.appendChild(dua);
+    du.appendChild(el("div", "en", "“O Allah, I seek refuge in You from incapacity and laziness.” Part of a duʿāʾ in al-Bukhārī 6369 · ṣaḥīḥ"));
+    h.appendChild(du);
     app.appendChild(h);
 
     var t1 = oneThing();
@@ -6103,7 +6271,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
         var hj = j.data.date && j.data.date.hijri; t._hijri = hj ? hj.day + " " + hj.month.en + " " + hj.year + " AH" : "";
         PR.times[key] = t;
         var ks = Object.keys(PR.times); if (ks.length > 40) ks.sort().slice(0, ks.length - 30).forEach(function (x) { delete PR.times[x]; });
-        save(); if (state.tab === "tools") render();
+        save(); if (state.tab === "tools" || state.tab === "home") render();
       })
       .catch(function (e) { prayerErr = "Couldn't get prayer times for " + PR.city + ". Check the city name or your connection."; if (state.tab === "tools") render(); })
       .then(function () { delete prayerLoading[key]; });
