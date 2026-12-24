@@ -56,13 +56,15 @@ const ref = () => doc(db, "detox", SY.user.uid);
 
 // ---------- sync ----------
 let ready = false, timer = null, pushing = false, again = false, lastPull = 0;
-function take(cloudStr, cloudT, why) {
+function take(cloudStr, cloudT, why, quiet) {
   let obj = {}; try { obj = JSON.parse(cloudStr || "{}"); } catch (e) {}
   obj._sync = { uid: SY.user.uid, t: cloudT };
+  // which page you're on belongs to this device, not to the account: stay where you are
+  try { const here = D().getState(); if (here && here.tab && here._sync && here._sync.uid === SY.user.uid) { obj.tab = here.tab; if (here.media && obj.media) obj.media.cur = here.media.cur; } } catch (e) {}
   try {
     localStorage.setItem(D().KEY, JSON.stringify(obj));
     localStorage.setItem(hkey(), hash(obj));
-    sessionStorage.setItem("detox.syncMsg", why || "Loaded your data from your Google account.");
+    if (!quiet) sessionStorage.setItem("detox.syncMsg", why || "Loaded your data from your Google account.");
   } catch (e) { SY.status = "error"; SY.err = "Couldn't save on this device: storage is full."; paint(); return; }
   location.reload();
 }
@@ -87,7 +89,7 @@ async function pull(initial) {
     }
     if (cloudT > (st._sync.t || 0)) {
       if (changed) backupLocal("This device before syncing");
-      return take(d.s, cloudT, "Loaded your latest changes from your other device.");
+      return take(d.s, cloudT, "", true);   // routine sync: no message
     }
     ready = true;
     if (changed) await push(); else { SY.status = "synced"; SY.last = Date.now(); SY.err = ""; paint(); publishWidget(false); }
