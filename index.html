@@ -2212,21 +2212,35 @@ li.mrow2 .label{display:flex;flex-direction:column}
   }
   function mDuration(file, kind){ return new Promise(function (ok) { if (kind === "image") return ok(0); var u = URL.createObjectURL(file), a = document.createElement(kind === "video" ? "video" : "audio");
     a.preload = "metadata"; a.onloadedmetadata = function () { var d = a.duration; URL.revokeObjectURL(u); ok(isFinite(d) ? d : 0); }; a.onerror = function () { URL.revokeObjectURL(u); ok(0); }; a.src = u; setTimeout(function () { ok(0); }, 6000); }); }
+  function mBlob(f){   // a plain copy of the file's bytes: Safari can't always store a File straight from the picker
+    var type = f.type || (/\.m4a$/i.test(f.name) ? "audio/mp4" : /\.mp3$/i.test(f.name) ? "audio/mpeg" : /\.mov$/i.test(f.name) ? "video/quicktime" : /\.mp4$/i.test(f.name) ? "video/mp4" : "");
+    if (f.arrayBuffer) return f.arrayBuffer().then(function (ab) { return new Blob([ab], { type: type }); });
+    return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(new Blob([r.result], { type: type })); }; r.onerror = function () { no(r.error); }; r.readAsArrayBuffer(f); });
+  }
+  function mErrText(e){ var n = e && (e.name || ""), msg = (e && e.message) || "";
+    if (/Quota/i.test(n) || /quota|space/i.test(msg)) return "there isn't enough storage space for it on this device";
+    return (msg || n || "the browser refused to store it").replace(/\.$/, ""); }
   function mAddFiles(files, folder, boost){
     var m = M(), list = Array.prototype.slice.call(files || []); if (!list.length) return;
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-    var n = 0; alertMsg("Adding " + list.length + (list.length === 1 ? " file…" : " files…"));
+    var n = 0, bad = []; alertMsg("Adding " + list.length + (list.length === 1 ? " file…" : " files…"));
     list.reduce(function (pr, f) { return pr.then(function () {
       var kind = mKind(f), it = { id: uid(), folder: folder || null, title: f.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " "), kind: kind, size: f.size, added: Date.now(), pos: 0 };
       if (boost) it.boost = 1;
-      return fPut({ id: "m:" + it.id, blob: f, name: f.name, type: f.type }).then(function () {
-        mLocal[it.id] = 1;
-        return Promise.all([mDuration(f, kind), kind === "audio" ? null : makeThumb(f, kind)]).then(function (r) {
-          it.dur = Math.round(r[0] || 0); if (r[1]) return fPut({ id: "th:" + it.id, blob: r[1] });
+      return mBlob(f).then(function (blob) {
+        return fPut({ id: "m:" + it.id, blob: blob, name: f.name, type: blob.type }).then(function () { return fGet("m:" + it.id); }).then(function (back) {
+          if (!back || !back.blob || !back.blob.size) throw new Error("the file didn't save");   // check it really saved
+          mLocal[it.id] = 1; m.items.push(it); n++; save();    // keep it straight away, even if a later file fails
+          return Promise.all([mDuration(blob, kind), kind === "audio" ? null : makeThumb(blob, kind)]).then(function (r) {
+            it.dur = Math.round(r[0] || 0); save(); if (r[1]) return fPut({ id: "th:" + it.id, blob: r[1] });
+          }).catch(function () {});
         });
-      }).then(function () { m.items.push(it); n++; });
-    }); }, Promise.resolve()).then(function () { save(); render(); alertMsg("Added " + n + (n === 1 ? " file" : " files") + "."); },
-      function (e) { save(); render(); alertMsg("Couldn't save every file. Your device may be out of space."); });
+      }).catch(function (e) { bad.push(f.name + ": " + mErrText(e)); });
+    }); }, Promise.resolve()).then(function () {
+      save(); render();
+      if (!bad.length) alertMsg("Added " + n + (n === 1 ? " file" : " files") + ".");
+      else alertMsg((n ? "Added " + n + ", but couldn't save " : "Couldn't save ") + bad.length + (bad.length === 1 ? " file" : " files") + ":\n" + bad.join("\n"));
+    });
   }
   function mFolderPath(fid){ var m = M(), out = []; var f = m.folders.filter(function (x) { return x.id === fid; })[0]; while (f) { out.unshift(f); var pid = f.parent; f = m.folders.filter(function (x) { return x.id === pid; })[0]; } return out; }
   function mInFolder(fid){ var m = M(); return { folders: m.folders.filter(function (f) { return (f.parent || null) === fid; }), items: m.items.filter(function (i) { return (i.folder || null) === fid; }) }; }
@@ -2472,9 +2486,9 @@ li.mrow2 .label{display:flex;flex-direction:column}
       opt(it.boost ? "Remove from Boosts" : "Add to Boosts ⚡", function () { if (it.boost) delete it.boost; else it.boost = 1; save(); render(); });
       opt(it.done ? "Mark as not finished" : "Mark as finished", function () { if (it.done) delete it.done; else { it.done = 1; it.pos = 0; } save(); render(); });
       if (it.kind === "audio") opt("Add a picture", function () { var f = el("input"); f.type = "file"; f.accept = "image/*"; f.onchange = function () { var file = f.files[0]; if (!file) return;
-        makeThumb(file, "image").then(function (b) { return fPut({ id: "cv:" + it.id, blob: b || file }); }).then(function () { delete mThumbs[it.id]; render(); }); }; f.click(); });
+        makeThumb(file, "image").then(function (b) { return b || mBlob(file); }).then(function (b) { return fPut({ id: "cv:" + it.id, blob: b }); }).then(function () { delete mThumbs[it.id]; render(); }); }; f.click(); });
       if (it.kind !== "link" && mScanned && !mLocal[it.id]) opt("Add the file on this device", function () { var f = el("input"); f.type = "file"; f.accept = "audio/*,video/*,image/*"; f.onchange = function () { var file = f.files[0]; if (!file) return;
-        fPut({ id: "m:" + it.id, blob: file, name: file.name, type: file.type }).then(function () { mLocal[it.id] = 1; render(); }); }; f.click(); });
+        mBlob(file).then(function (b) { return fPut({ id: "m:" + it.id, blob: b, name: file.name, type: b.type }); }).then(function () { mLocal[it.id] = 1; render(); }, function (e) { alertMsg("Couldn't save that file: " + mErrText(e) + "."); }); }; f.click(); });
       var folders = M().folders;
       if (folders.length || it.folder) opt("Move to…", function () {
         var ov = mOverlay(), box = el("div", "movbox mmove"); box.appendChild(el("b", null, "Move “" + it.title + "” to"));
@@ -4403,7 +4417,7 @@ li.mrow2 .label{display:flex;flex-direction:column}
       fi.onchange = function () {
         var f = fi.files && fi.files[0]; if (!f) return;
         if (f.size > 15 * 1024 * 1024) { alertMsg("That file is over 15 MB. Trim it to a short clip first."); return; }
-        sndPut({ name: f.name, data: f }).then(function () { ownSnd = { buf: null, name: null, loaded: false }; return ownLoad(); })
+        mBlob(f).then(function (b) { return sndPut({ name: f.name, data: b }); }).then(function () { ownSnd = { buf: null, name: null, loaded: false }; return ownLoad(); })
           .then(function (o) { if (!o.buf) alertMsg("Couldn't read that file. Try an MP3 or M4A."); render(); }, function () { alertMsg("Couldn't save that file on this device."); });
       };
       var fb = el("button", "ghost sm", "Choose file"); fb.onclick = function () { fi.click(); };
