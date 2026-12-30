@@ -92,9 +92,11 @@ async function pull(initial) {
       return take(d.s, cloudT, "", true);   // routine sync: no message
     }
     ready = true;
-    if (changed) await push(); else { SY.status = "synced"; SY.last = Date.now(); SY.err = ""; paint(); publishWidget(false); }
+    if (changed) await push(); else { SY.status = "synced"; SY.last = Date.now(); SY.err = ""; paint(); publishWidget(false); publishSocial(); }
   } catch (e) { fail(e); }
 }
+SY.isReady = () => ready;
+const publishSocial = () => { try { if (window.HirsDB) HirsDB.publish(); } catch (e) {} };   // what you share with friends (social-db.js)
 function fail(e) {
   const m = nice(e); SY.status = "error";
   if (m === "RULES") { SY.rules = true; SY.err = "The database rules need one addition before Detox can save (see below)."; } else SY.err = m;
@@ -104,6 +106,7 @@ async function push() {
   if (!SY.user || !ready) return;
   if (pushing) { again = true; return; }
   pushing = true; SY.status = "syncing"; paint();
+  try { if (window.HirsSocial) HirsSocial.beforePush(); } catch (e) {}   // keeps the routine history up to date
   try {
     const st = D().getState(), t = Date.now();
     const copy = Object.assign({}, st, { _sync: { uid: SY.user.uid, t } });
@@ -115,7 +118,7 @@ async function push() {
     SY.status = "synced"; SY.last = Date.now(); SY.err = ""; SY.rules = false;
   } catch (e) { fail(e); }
   pushing = false; paint();
-  publishWidget(false);
+  publishWidget(false); publishSocial();
   if (again) { again = false; push(); }
 }
 SY.changed = () => { if (!SY.user || !ready) return; clearTimeout(timer); timer = setTimeout(push, 2000); };

@@ -1,0 +1,99 @@
+    // ---- حرص: friends, shared routines and accountability ----
+    function hirsMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function hirsLinked(a, b) {
+      let id = a < b ? a + '_' + b : b + '_' + a;
+      return get(/databases/$(database)/documents/hirsLinks/$(id)).data.st == 'ok';
+    }
+    function hirsCanSee(owner, d) {
+      return request.auth != null
+        && (d.vis == 'friends' || request.auth.uid in d.who)
+        && hirsLinked(request.auth.uid, owner);
+    }
+
+    // username -> account. Exact look-up only, so nobody can list the users.
+    match /hirsNames/{uname} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/hirsUsers/$(request.auth.uid)).data.uname == uname;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    // basic profile: username, name, photo, short bio
+    match /hirsUsers/{uid} {
+      allow get: if request.auth != null;
+      allow create, update: if hirsMe(uid)
+        && request.resource.data.keys().hasOnly(['uname', 'name', 'bio', 'photo', 'open', 't'])
+        && request.resource.data.uname is string
+        && request.resource.data.uname.matches('[a-z0-9_]{3,20}')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 160
+        && request.resource.data.photo is string && request.resource.data.photo.size() <= 500
+        && request.resource.data.photo.matches('(https://lh[0-9]+[.]googleusercontent[.]com/.*)?')
+        && request.resource.data.open is bool
+        && request.resource.data.t is number
+        && getAfter(/databases/$(database)/documents/hirsNames/$(request.resource.data.uname)).data.uid == uid
+        && (resource == null || resource.data.uname == request.resource.data.uname
+            || !existsAfter(/databases/$(database)/documents/hirsNames/$(resource.data.uname)));
+      allow delete: if hirsMe(uid);
+
+      // privacy settings and notifications: only ever readable by their owner
+      match /private/{docId} {
+        allow read, delete: if hirsMe(uid);
+        allow create, update: if hirsMe(uid)
+          && request.resource.data.s is string && request.resource.data.s.size() < 200000;
+      }
+
+      // copies of what the owner chose to share (schedule, routines, progress)
+      match /share/{sid} {
+        allow read: if hirsMe(uid) || hirsCanSee(uid, resource.data);
+        allow create, update: if hirsMe(uid)
+          && request.resource.data.keys().hasOnly(['k', 'vis', 'who', 's', 'v', 't'])
+          && request.resource.data.k in ['sched', 'routine', 'prog', 'pres']
+          && request.resource.data.vis in ['friends', 'selected']
+          && request.resource.data.who is list && request.resource.data.who.size() <= 100
+          && (request.resource.data.vis == 'selected' || request.resource.data.who.size() == 0)
+          && request.resource.data.s is string && request.resource.data.s.size() < 400000
+          && request.resource.data.v is number && request.resource.data.t is number;
+        allow delete: if hirsMe(uid);
+
+        // who follows a shared routine
+        match /followers/{fid} {
+          allow get: if hirsMe(uid) || hirsMe(fid);
+          allow list: if hirsMe(uid);
+          allow create: if hirsMe(fid)
+            && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t is number
+            && get(/databases/$(database)/documents/hirsUsers/$(uid)/share/$(sid)).data.k == 'routine'
+            && hirsCanSee(uid, get(/databases/$(database)/documents/hirsUsers/$(uid)/share/$(sid)).data);
+          allow delete: if hirsMe(uid) || hirsMe(fid);
+        }
+      }
+    }
+
+    // friend requests (st: pending) and accepted connections (st: ok), one per pair of people
+    match /hirsLinks/{id} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.u;
+      allow create: if hirsMe(request.resource.data.from)
+        && request.resource.data.keys().hasOnly(['u', 'from', 'to', 'st', 't'])
+        && request.resource.data.to is string
+        && request.resource.data.to != request.resource.data.from
+        && request.resource.data.st == 'pending'
+        && request.resource.data.t is number
+        && request.resource.data.u is list && request.resource.data.u.size() == 2
+        && request.resource.data.u[0] < request.resource.data.u[1]
+        && request.resource.data.from in request.resource.data.u
+        && request.resource.data.to in request.resource.data.u
+        && id == request.resource.data.u[0] + '_' + request.resource.data.u[1]
+        && exists(/databases/$(database)/documents/hirsUsers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/hirsUsers/$(request.resource.data.to)).data.open == true;
+      allow update: if hirsMe(resource.data.to)
+        && resource.data.st == 'pending' && request.resource.data.st == 'ok'
+        && request.resource.data.t is number
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 't']);
+      allow delete: if request.auth != null && request.auth.uid in resource.data.u;
+    }
+    // ---- end of حرص friends ----

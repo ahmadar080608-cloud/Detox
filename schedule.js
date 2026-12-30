@@ -1437,9 +1437,10 @@
     },
     icon: svg,
     // routine for the next 14 days, in a compact form, for the home-screen widget
-    feed: function () {
-      var k0 = today(), days = {};
-      for (var i = 0; i < 14; i++) {
+    feed: function () { return this.range(today(), 14); },
+    range: function (k0, n) {
+      var days = {};
+      for (var i = 0; i < n; i++) {
         var k = addDays(k0, i);
         days[k] = itemsOn(k).map(function (it) {
           var o = { t: it.title || "Untitled", c: it.color || "#9aa0a6", i: it.icon || guessIcon(it.title) || "list" };
